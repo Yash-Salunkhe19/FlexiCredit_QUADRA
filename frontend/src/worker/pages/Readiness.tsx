@@ -58,7 +58,8 @@ function Result({ a }: { a: Affordability }) {
         <Explained title={t.readiness.meaning} codes={['maximum_emi', 'no_capacity', 'within_maximum', 'at_maximum', 'exceeds_maximum']} />
         <Explained caution title={t.readiness.keepInMind} codes={['risk_scenario_new_emi', 'risk_scenario_existing', 'risk_low_savings', 'risk_volatile_income', 'risk_data_quality', 'limitation']} />
         <div className="grid gap-2">
-          <Go to="/worker/simulator">{t.readiness.tryChange}</Go>
+          <Go to="/worker/planner">{t.readiness.compare}</Go>
+          <Go quiet to="/worker/simulator">{t.readiness.tryChange}</Go>
         </div>
       </div>
     </div>

@@ -47,7 +47,7 @@ function Compared({ now, then }: { now: TwinState; then: TwinState }) {
     { label: t.sim.savings, a: now.month.savings_after, b: then.month.savings_after, id: 'savings' },
     { label: t.sim.emi, a: now.affordability.maximum_affordable_emi, b: then.affordability.maximum_affordable_emi, id: 'emi' },
   ]
-  const badge = (s: TwinState) => <StatusBadge wrap tone={describe(AFFORDABILITY, s.affordability.status).tone}>{word(t.codes.affordability, s.affordability.status)}</StatusBadge>
+  const badge = (s: TwinState) => <StatusBadge tone={describe(AFFORDABILITY, s.affordability.status).tone}>{word(t.codes.affordability, s.affordability.status)}</StatusBadge>
   return (
     <Panel title={t.sim.compare}>
       <PairedBars height={220} sign={false} label={t.sim.compare} names={[t.sim.now, t.sim.then]}
@@ -63,9 +63,13 @@ function Compared({ now, then }: { now: TwinState; then: TwinState }) {
               <td data-testid={`then-${r.id}`} className={cx('num whitespace-nowrap py-3 text-right text-lg font-semibold', isNegative(r.b) ? 'text-risk-ink' : 'text-navy')}>{formatInr(r.b)}</td>
             </tr>
           ))}
-          <tr><th scope="row" className="py-3 pr-2 text-left text-sm font-normal text-ink">{t.sim.condition}</th><td className="px-2 py-3 text-right">{badge(now)}</td><td data-testid="then-condition" className="py-3 text-right">{badge(then)}</td></tr>
         </tbody>
       </table>
+      <h3 className="mt-4 text-sm font-medium text-ink">{t.sim.condition}</h3>
+      <dl className="mt-2 space-y-2 text-sm">
+        <div className="flex items-center justify-between gap-3"><dt className="text-muted">{t.sim.now}</dt><dd>{badge(now)}</dd></div>
+        <div className="flex items-center justify-between gap-3"><dt className="text-muted">{t.sim.then}</dt><dd data-testid="then-condition">{badge(then)}</dd></div>
+      </dl>
     </Panel>
   )
 }
@@ -134,7 +138,7 @@ export function Simulator() {
         <div className="grid items-start gap-5 lg:grid-cols-2">
           <Panel title={t.sim.controls} action={isChanged(inputs) && <button type="button" onClick={() => setInputs(START)} className="-my-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-teal hover:underline"><RotateCcw className="size-4" aria-hidden />{t.sim.reset}</button>}>
             <div className="space-y-6">
-              <Pills legend={t.sim.quick} name="quick" value={inputs.decrease} onChange={set('decrease')} options={['0', '10', '20', '30'].map((v) => ({ value: v, label: v === '0' ? t.sim.noChange : `−${v}%` }))} />
+              <div className="rounded-full bg-canvas"><Pills fill legend={t.sim.quick} name="quick" value={inputs.decrease} onChange={set('decrease')} options={['0', '10', '20', '30'].map((v) => ({ value: v, label: v === '0' ? '0%' : `−${v}%` }))} /></div>
               <SliderField label={t.sim.decrease} sliderWord={t.sim.slider} unit="%" max={100} step={5} value={inputs.decrease} onChange={set('decrease')} error={errors.decrease} />
               <SliderField label={t.sim.days} sliderWord={t.sim.slider} unit={t.sim.daysUnit} max={WORKING_DAYS} value={inputs.days} onChange={set('days')} error={errors.days} hint={t.sim.daysHint(String(WORKING_DAYS))} />
               <AmountField label={t.sim.expense} value={inputs.expense} onChange={set('expense')} error={errors.expense} />

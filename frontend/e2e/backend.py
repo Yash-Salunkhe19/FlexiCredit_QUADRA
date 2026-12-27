@@ -33,17 +33,22 @@ if __name__ == "__main__":
         "CORS_ORIGINS": sys.argv[2],
     }
 
+    from functools import partial
+
     import uvicorn
     from alembic import command
     from alembic.config import Config
     from sqlalchemy.orm import Session
 
     command.upgrade(Config("alembic.ini"), "head")
+    from app.db import session as db
     from app.db.session import get_engine
     from app.models import Worker
     from app.services.assessments import create_assessment
     from app.services.seed import seed
 
+    # Keep enough connections open for three browsers. Extra ones would each start a new PostgreSQL process.
+    db.create_engine = partial(db.create_engine, pool_size=20, max_overflow=0)
     with Session(get_engine()) as session:
         for worker_id in seed(session):  # one saved assessment each, as in the demo data
             worker = session.get_one(Worker, worker_id)

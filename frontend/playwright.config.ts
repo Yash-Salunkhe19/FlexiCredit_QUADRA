@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs'
 // Browser tests use their own ports and their own database (see e2e/backend.py), so they never touch the demo data
 // or the app someone may have open on port 5173.
 export const API_PORT = 8011
-const APP = 'http://localhost:5183'
+const APP = 'http://127.0.0.1:5183' // not "localhost": Windows tries IPv6 first, which adds about 0.2 s to each connection
 process.env.VITE_API_BASE_URL = `http://127.0.0.1:${API_PORT}`
 const python = process.env.E2E_PYTHON ?? ['../backend/.venv/Scripts/python.exe', '../backend/.venv/bin/python'].find((p) => existsSync(p)) ?? 'python'
 const BUILD = 'node_modules/.e2e-dist'

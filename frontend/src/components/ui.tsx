@@ -29,11 +29,11 @@ const TONES: Record<Tone, { box: string; icon: typeof Info }> = {
   neutral: { box: 'bg-canvas text-muted', icon: Info },
 }
 
-export function StatusBadge({ tone, children, wrap }: { tone: Tone; children: ReactNode; /** Lets long wording use two lines in a narrow column. */ wrap?: boolean }) {
+export function StatusBadge({ tone, children }: { tone: Tone; children: ReactNode }) {
   const { box, icon: Icon } = TONES[tone]
   return (
-    <span className={cx('inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium', wrap ? 'rounded-xl text-left' : 'whitespace-nowrap rounded-full', box)}>
-      <Icon className="size-3.5 shrink-0" aria-hidden />
+    <span className={cx('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium', box)}>
+      <Icon className="size-3.5" aria-hidden />
       {children}
     </span>
   )
