@@ -111,17 +111,20 @@ Migrating and seeding recreates the synthetic data, so a backup is only needed f
 | What | Where | Command |
 |---|---|---|
 | Backend, needs `TEST_DATABASE_URL` | `backend` | `python scripts/run_tests.py` |
-| Types, unit tests, build and browser tests, needs the running, seeded backend | `frontend` | `npm run verify` |
+| Types, unit tests, build and browser tests, needs `TEST_DATABASE_URL` and Microsoft Edge | `frontend` | `npm run verify` |
 
-Backend tests create and drop their own temporary databases.
+`TEST_DATABASE_URL` is read from the environment or `backend/.env`. No test touches the demo database: backend tests create and drop
+temporary databases, and browser tests start their own backend (port 8011) and app (port 5183) on a database called
+`flexicredit_e2e`, which is recreated on every run. Run the two suites one after the other; together they can overload a laptop.
 
 ## Development status (27 December 2026)
 
 | Part | Status |
 |---|---|
 | Backend, all phases | Complete, 195 of 195 tests pass |
-| Frontend phases 0–4: entry screen and the whole Lender Dashboard | Complete and merged into `main`, 20 unit tests and 45 browser tests pass |
-| Frontend phases 5–8: worker app and final checks | Not started |
+| Frontend phases 0–4: entry screen and the whole Lender Dashboard | Complete and merged into `main` |
+| Frontend phase 5: Gig Worker app in English, Hindi and Marathi | Complete on `feat/phase-5-worker-app`, waiting for review. 22 unit tests and 95 browser tests pass |
+| Frontend phases 6–8: cross-interface, accessibility, performance and demo checks | Not started |
 
 Details: `FRONTEND_DEVELOPMENT_STATUS.md`.
 
@@ -133,7 +136,7 @@ Details: `FRONTEND_DEVELOPMENT_STATUS.md`.
 - No live bank, Account Aggregator or credit bureau connection. All feeds are simulated.
 - P25 describes past earnings and does not predict income. Resilience weights and alert limits are not calibrated.
 - The fairness check covers only the worker-category label and does not certify the system as unbiased.
-- Hindi and Marathi text has not been reviewed by fluent speakers.
+- Hindi and Marathi text has not been reviewed by fluent speakers. Some calculation notes from the backend are in English only.
 - Not tested for load or deployment.
 
 ## Git workflow

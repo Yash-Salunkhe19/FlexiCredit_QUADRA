@@ -8,21 +8,61 @@ Last updated: 27 December 2026.
 | 2 | Lender layout, Overview, Applicants | Complete |
 | 3 | Applicant Profile, Income Intelligence, Affordability, Explainability | Complete |
 | 4 | Stress Testing, Digital Twin, Repayment Planner, Fairness Lab | Complete |
-| 5 | Gig Worker app in English, Hindi and Marathi | Not started |
+| 5 | Gig Worker app in English, Hindi and Marathi | Complete on `feat/phase-5-worker-app`, waiting for review |
 | 6–8 | Cross-interface checks, accessibility and performance, full demo journey | Not started |
 
 Phases 3 and 4 are merged into `main`: phase 3 in `a6b4f12` (pull request 1), phase 4 in `64ba801` (pull request 2).
 
 ## Latest full run
 
-Run on `main` at `64ba801`, after the phase 4 merge.
+Run on `feat/phase-5-worker-app` with all of phase 5 in place.
 
 | Suite | Result |
 |---|---|
 | Types and production build | Passed |
-| Frontend unit tests | 20 passed |
-| Browser tests | 45 passed: phase 1 (5), phase 2 (5), phase 3 (14), phase 4 (21) |
+| Frontend unit tests | 22 passed |
+| Browser tests | 95 passed: phases 1–4 (45), phase 5 (50) |
 | Backend | 195 passed, backend code unchanged |
+
+## Phase 5
+
+The worker app shows only what the backend returns. React does no financial calculation; it only subtracts two returned
+figures to word a difference, using exact integers. The full suites ran after each screen, before the next one was started.
+
+| Screen | What it does | Main endpoints |
+|---|---|---|
+| Home | Latest month, spending, EMIs, savings, estimate, current alert, one suggestion | `/workers/{id}/financial-profile`, `/income/{id}/analytics`, `/affordability/{id}`, `/alerts/{id}`, `/recommendations/{id}` |
+| My income | Monthly trend, sources, statistics, payout delays, explanation, records with filters | `/income/{id}/analytics`, `/transactions`, `/assessments/{id}/explanation` |
+| What you could repay | Estimate, how it is worked out, planned EMI, warnings | `/affordability/{id}`, `/assessments/{id}/explanation` |
+| What if…? | Lower income, days without work, one-time cost, lower payouts per platform; before and after | `/digital-twin/simulate` |
+| Repayment planner | Loan amount, durations, own monthly amount, repayment day, trade-offs | `/repayment/options` |
+| Insights | Alerts with severity and reason, suggestions, risks, financial cushion with its rules | `/alerts/{id}`, `/recommendations/{id}`, `/affordability/{id}/resilience` |
+| Profile | Details, records available, language, demo notice | `/workers/{id}`, `/transactions/cleaning-summary` |
+
+- The simulator and planner recalculate shortly after a control stops moving. A failed run hides the old figures.
+- Texts are in `frontend/src/worker/i18n/`. A unit test checks that all three languages have the same entries and figures.
+- `AmountField`, `SliderField` and `PairedBars` gained small options for the worker app; the Lender Dashboard looks the same.
+
+**Languages.** The app's own wording and the backend's alerts, suggestions and assessment messages are in all three languages.
+Hindi and Marathi were written for this project and **have not been checked by a professional translator or fluent speaker**; the
+Profile screen says so. Shown in English only: the calculation notes in the simulator and planner (labelled as such), and names
+and descriptions stored in the records, such as "Payout from …" or city names.
+
+**Access.** The worker app asks only for the profile chosen on the entry screen, and the backend refuses a worker's request for
+someone else (tested). This is not authentication: the role and worker id are plain request headers, so anyone who can reach the
+backend can claim any id. Use synthetic data only.
+
+**Browser tests now use their own database** (`flexicredit_e2e`, recreated on each run, with its own backend and app ports), so they no
+longer add assessments to the demo data. Database changes in the demo: none, and no migrations.
+
+**Test stability.** Some runs failed with timeouts in screens that had not changed. Two connection costs on Windows were removed from the test setup:
+`localhost` tries IPv6 first (about 0.2 seconds per connection), and extra database connections each started a new PostgreSQL
+process. No screen has timed out in a full run since. The exact cause was not proven: the computer was also busy, and Windows had logged that it had run
+out of temporary network ports.
+
+**Checked:** every worker screen at 360, 375, 390, 768, 1366 and 1440 px in all three languages (automated: no sideways scrolling,
+single amounts stay on one line, menu buttons at least 44 px), identical rupee figures in all languages (automated), plus
+screenshots reviewed on phone and desktop.
 
 ## Phase 4
 
@@ -65,10 +105,10 @@ about 7 seconds, because the backend recalculates every figure for each request.
 - The backend slows when several people load profiles at once. Reusing calculated records there would fix it; not done, as it is a backend change.
 - The Digital Twin simulates decreases only, because the backend has no income-increase input.
 - Calculation explanations from the backend are in English only.
-- Each browser run saves one real assessment for the synthetic worker Fatima in the development database.
+- The synthetic worker Fatima has extra saved assessments in the demo database from browser runs before phase 5.
 - Automated accessibility checks (axe) are planned for phase 7.
 - Hindi and Marathi text has not been reviewed by fluent speakers.
 
 ## Next
 
-Phase 5: the Gig Worker app. Not started; waiting for approval.
+Phase 6: checks across both interfaces. Not started; waiting for approval.

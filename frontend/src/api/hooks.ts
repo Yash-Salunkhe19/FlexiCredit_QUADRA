@@ -36,6 +36,9 @@ export const useExplanation = (assessmentId: string | undefined, language: T.Lan
 export const useAlerts = (id: string | undefined, language: T.Language = 'en', includePast = false) =>
   useGet<T.Alerts>(`/alerts/${id}`, { language, include_past: includePast }, !!id)
 
+/** From the latest saved assessment. The backend answers 404 when there is none yet. */
+export const useRecommendations = (id: string, language: T.Language) => useGet<T.Recommendations>(`/recommendations/${id}`, { language })
+
 export function useTransactions(id: string, classification: string, offset: number, limit = 10) {
   const api = useApi()
   const params = { worker_id: id, classification: classification || undefined, offset, limit }

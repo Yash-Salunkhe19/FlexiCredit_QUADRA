@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { API } from './check-backend'
+const API = process.env.VITE_API_BASE_URL!
 
 export const LENDER = { 'X-Demo-Role': 'lender' }
 export const asWorker = (id: string) => ({ 'X-Demo-Role': 'worker', 'X-Demo-Worker-Id': id })
@@ -34,4 +34,13 @@ export async function openWorker(page: Page, id = 'ravi') {
   await page.getByLabel('Demo profile').fill(id)
   await page.getByRole('button', { name: 'Open app' }).click()
   await page.waitForURL('**/worker')
+}
+
+/** Opens the Worker App straight away for one profile, as if it had been chosen on the entry screen. */
+export async function asWorkerApp(page: Page, id = 'ravi', language = 'en') {
+  await page.addInitScript(([w, l]) => {
+    if (sessionStorage.getItem('flexicredit.workerId')) return
+    sessionStorage.setItem('flexicredit.workerId', w!)
+    sessionStorage.setItem('flexicredit.language', l!)
+  }, [id, language])
 }
