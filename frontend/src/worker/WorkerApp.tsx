@@ -6,6 +6,7 @@ import { EmptyState, LoadingState } from '@/components/ui'
 import { session } from '@/lib/session'
 import { LanguageProvider, useI18n } from './i18n'
 import { Failed, WorkerContext } from './parts'
+import { Home } from './pages/Home'
 import { WorkerLayout } from './WorkerLayout'
 
 function NotFound() {
@@ -24,7 +25,7 @@ function Screens({ id }: { id: string }) {
     <WorkerContext value={worker.data}>
       <Routes>
         <Route element={<WorkerLayout />}>
-          <Route index element={<h1 className="text-2xl font-semibold">{t.nav.home}</h1>} />
+          <Route index element={<Home />} />
           {(['income', 'simulator', 'insights', 'profile'] as const).map((p) => <Route key={p} path={p} element={<h1 className="text-2xl font-semibold">{t.nav[p]}</h1>} />)}
           <Route path="*" element={<NotFound />} />
         </Route>
