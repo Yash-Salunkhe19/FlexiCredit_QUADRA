@@ -92,7 +92,8 @@ export function Go({ to, children, quiet }: { to: string; children: ReactNode; q
  * Sentences from the latest saved assessment, already translated by the backend, limited to the given message codes.
  * Shows nothing when the worker has not been assessed yet.
  */
-export function Explained({ codes, title }: { codes: string[]; title: string }) {
+export function Explained({ codes, title, caution }: { codes: string[]; title: string; caution?: boolean }) {
+  const Icon = caution ? TriangleAlert : Check
   const me = useMe()
   const { t, language, locale } = useI18n()
   const latest = useAssessments(me.id).data?.items[0]
@@ -102,7 +103,7 @@ export function Explained({ codes, title }: { codes: string[]; title: string }) 
   return (
     <Panel title={title} subtitle={t.income.assessedOn(formatDate(latest.created_at, locale))}>
       <ul className="space-y-3">
-        {items.map((m, i) => <li key={i} className="flex gap-3 leading-relaxed"><Check className="mt-1 size-4 shrink-0 text-teal" aria-hidden />{m.text}</li>)}
+        {items.map((m, i) => <li key={i} className="flex gap-3 leading-relaxed"><Icon className={cx('mt-1 size-4 shrink-0', caution ? 'text-amber-ink' : 'text-teal')} aria-hidden />{m.text}</li>)}
       </ul>
     </Panel>
   )

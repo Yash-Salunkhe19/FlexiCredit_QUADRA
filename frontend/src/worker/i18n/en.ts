@@ -129,6 +129,27 @@ export const en = {
     counted: (shown: string, total: string) => `Showing ${shown} of ${total}`,
     more: 'Show more',
   },
+  readiness: {
+    title: 'What you could repay',
+    subtitle: 'An estimate from your past records',
+    howTitle: 'How this is worked out',
+    howHint: 'We start from the careful estimate, then take away what is already needed.',
+    income: 'Careful income estimate',
+    expenses: 'Household needs',
+    emis: 'EMIs you already pay',
+    buffer: 'Kept aside for safety',
+    result: 'Room for a new EMI',
+    noRoom: (amount: string) => `Right now ${amount} more is needed each month than the careful estimate covers. A new EMI would add to this.`,
+    plannedTitle: 'Your planned EMI',
+    noPlanned: 'No new EMI is planned at the moment.',
+    meaning: 'What this means for you',
+    keepInMind: 'Keep in mind',
+    missingTitle: 'We cannot give a reliable estimate yet',
+    missingText: 'There are not enough complete months of records. This is not a bad result: add more months, or ask someone to review your records with you.',
+    soFar: (months: string) => `Months recorded so far: ${months}`,
+    compare: 'Compare repayment options',
+    tryChange: 'Try a change in income',
+  },
 }
 
 export type Strings = typeof en
