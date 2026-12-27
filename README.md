@@ -21,6 +21,31 @@ against lean and severe months and explains the result.
 maximum affordable EMI = conservative income − essential expenses − existing EMI − liquidity buffer
 ```
 
+## Vision and who it is for
+
+Credit that adapts to how people earn: a borrower and a lender look at the same evidence, and both can see how a repayment
+holds up in a bad month before anyone commits to it.
+
+- **Workers with irregular income** see what they could realistically repay, and what a slow month would do.
+- **Lenders** (banks, NBFCs, microfinance) get an explained, stress-tested estimate instead of a single average.
+
+## Features
+
+**Gig Worker app**, in English, Hindi and Marathi
+- Home: latest month, expenses, EMIs, savings and current alerts
+- My income: monthly trend, average, careful estimate (P25), sources and records
+- What you could repay: the maximum EMI, step by step
+- What if…?: a Digital Twin for lower income, days without work and sudden costs
+- Repayment planner: durations, instalments and repayment days compared
+- Insights: alerts, suggestions and a financial cushion score with its reasons
+
+**Lender Dashboard**
+- Overview, applicant list and full applicant profile
+- Income Intelligence, Affordability Assessment and Stress Testing (normal, lean and severe months)
+- Financial Digital Twin and Repayment Planner
+- Explainability: saved assessments with data used, reasons, risks and recommendations
+- Fairness Lab: does the job label alone change a result?
+
 ## Architecture
 
 ```
@@ -40,11 +65,13 @@ Both interfaces use one engine. All financial calculations happen in the backend
 backend/
   app/api/        HTTP routes            app/engine/    financial logic, no database or HTTP
   app/services/   load, calculate, save  app/models/    tables      app/schemas/   request and response types
-  migrations/     Alembic migrations     scripts/       test runner      tests/    one file per phase
+  migrations/     Alembic migrations     scripts/       tests, demo data   tests/  one file per phase
 frontend/
   src/api/        typed API client       src/lib/       formatting and status wording
   src/components/ shared components      src/lender/    Lender Dashboard      src/worker/   Gig Worker app
   e2e/            browser tests          verify.mjs     runs every frontend check
+DEMO_GUIDE.md                    how to present the project, with expected results
+DEPLOYMENT_GUIDE.md              settings, steps and what is missing for real use
 FRONTEND_DEVELOPMENT_STATUS.md   frontend phases and results
 FRONTEND_HANDOVER.md             detailed handover of 27 December 2026
 backend/README.md                API list, assumptions and limitations
@@ -55,6 +82,14 @@ backend/DEVELOPMENT_STATUS.md    backend phases and results
 
 Needs Python 3.13, Node.js 26, PostgreSQL 19 and, for browser tests, Microsoft Edge. Keep the folder path short, for example
 `C:\dev\flexicredit`: some Python and npm packages fail in very long paths.
+
+### Get the code
+
+The repository is private, so Git asks you to sign in to GitHub:
+
+```powershell
+git clone https://github.com/Yash-Salunkhe19/FlexiCredit_QUADRA.git C:\dev\flexicredit
+```
 
 ### Database and backend
 
@@ -73,11 +108,11 @@ Copy-Item .env.example .env
 ```
 
 Edit `backend/.env` and put your own user and password in `DATABASE_URL` and `TEST_DATABASE_URL`. Git ignores this file: never
-commit it. Then create the tables, load the seven synthetic workers and start the API:
+commit it. Then create the tables, load the seven synthetic workers with a first assessment each, and start the API:
 
 ```powershell
 alembic upgrade head
-python -m app.services.seed
+python scripts/demo_data.py
 uvicorn app.main:create_app --factory --port 8000
 ```
 
@@ -95,6 +130,22 @@ npm run dev
 
 Open http://localhost:5173. Keep port 5173, which the backend accepts by default. To use another backend address, copy
 `.env.example` to `.env` and change `VITE_API_BASE_URL`.
+
+### Settings
+
+| File | Variable | Meaning |
+|---|---|---|
+| `backend/.env` | `DATABASE_URL` | The application's database. Percent-encode special characters in the password |
+| | `TEST_DATABASE_URL` | A server where tests may create and drop their own databases |
+| | `CORS_ORIGINS` | Frontend addresses the browser may call from |
+| | `APP_ENV`, `LOG_LEVEL`, `DB_CONNECT_TIMEOUT_SECONDS` | See `backend/README.md` |
+| `frontend/.env`, optional | `VITE_API_BASE_URL` | Backend address, `http://127.0.0.1:8000` if not set |
+| | `VITE_DEMO_WORKER_ID` | Profile offered first, `ravi` if not set |
+
+## Demo
+
+Open http://localhost:5173, then either type a profile id such as `ravi` for the Worker App (his opens in Hindi) or open the Lender Dashboard.
+`DEMO_GUIDE.md` has the full walkthrough, the expected amounts, the seven profiles, and how to reset the data.
 
 ### Restoring a database backup
 
@@ -121,11 +172,10 @@ temporary databases, and browser tests start their own backend (port 8011) and a
 
 | Part | Status |
 |---|---|
-| Backend, all phases | Complete, 195 of 195 tests pass |
+| Backend, all phases | Complete, 203 of 203 tests pass |
 | Frontend phases 0–4: entry screen and the whole Lender Dashboard | Complete and merged into `main` |
 | Frontend phase 5: Gig Worker app in English, Hindi and Marathi | Complete and merged into `main` |
-| Frontend phases 6–7: both interfaces agree, accessibility, screen sizes, performance | Complete on `feat/phase-6-8-final-validation`. 22 unit tests and 135 browser tests pass |
-| Frontend phase 8: demo readiness | Not started |
+| Frontend phases 6–8: both interfaces agree, accessibility, screen sizes, performance, demo readiness | Complete on `feat/phase-6-8-final-validation`, waiting for review. 22 unit tests and 137 browser tests pass |
 
 Details: `FRONTEND_DEVELOPMENT_STATUS.md`.
 
@@ -138,7 +188,8 @@ Details: `FRONTEND_DEVELOPMENT_STATUS.md`.
 - P25 describes past earnings and does not predict income. Resilience weights and alert limits are not calibrated.
 - The fairness check covers only the worker-category label and does not certify the system as unbiased.
 - Hindi and Marathi text has not been reviewed by fluent speakers. Some calculation notes from the backend are in English only.
-- Not tested for load or deployment.
+- Accessibility was checked with automated rules and the keyboard, not with a real screen reader.
+- Not deployed, and not tested under load. See `DEPLOYMENT_GUIDE.md`.
 
 ## Git workflow
 

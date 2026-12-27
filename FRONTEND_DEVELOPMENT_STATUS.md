@@ -11,20 +11,30 @@ Last updated: 27 December 2026.
 | 5 | Gig Worker app in English, Hindi and Marathi | Complete |
 | 6 | Both interfaces agree; states, errors and role boundaries | Complete on `feat/phase-6-8-final-validation` |
 | 7 | Accessibility, screen sizes, performance, visual review | Complete on `feat/phase-6-8-final-validation` |
-| 8 | Demo and deployment readiness | Not started |
+| 8 | Demo and deployment readiness | Complete on `feat/phase-6-8-final-validation`, waiting for review |
 
 Merged into `main`: phase 3 in `a6b4f12` (pull request 1), phase 4 in `64ba801` (pull request 2), phase 5 in `89b3d98` (pull request 3).
 
 ## Latest full run
 
-Run on `feat/phase-6-8-final-validation` with all of phase 7 in place.
+Run on `feat/phase-6-8-final-validation` with all of phase 8 in place.
 
 | Suite | Result |
 |---|---|
 | Types and production build | Passed |
 | Frontend unit tests | 22 passed |
-| Browser tests | 135 passed: phases 1–4 (45), phase 5 (50), phase 6 (24), phase 7 (16) |
-| Backend | 195 passed, backend code unchanged |
+| Browser tests | 137 passed: phases 1–4 (45), phase 5 (50), phase 6 (24), phase 7 (16), phase 8 (2) |
+| Backend | 203 passed: the 195 existing tests and 8 for the new demo data command |
+
+## Phase 8
+
+- **Full journey.** One browser test follows the demonstration from the entry screen through the Worker App, three languages and the
+  Lender Dashboard, and checks Ravi's agreed amounts. A second test changes the backend's reply and shows that the screens follow it, so
+  the amounts are not written into the application.
+- **Demo data.** `backend/scripts/demo_data.py` adds missing profiles, or resets the seven synthetic ones when the database is named. It never touches
+  other workers and refuses to run in production. No calculation, endpoint or table changed.
+- **Charts.** The monthly charts described only their title to screen readers. They now include the amounts.
+- **Guides.** `DEMO_GUIDE.md` and `DEPLOYMENT_GUIDE.md` are new, and the README is complete. Nothing has been deployed.
 
 ## Phase 7
 
@@ -158,10 +168,10 @@ about 7 seconds, because the backend recalculates every figure for each request.
 - The backend slows when several people load profiles at once. Reusing calculated records there would fix it; not done, as it is a backend change.
 - The Digital Twin simulates decreases only, because the backend has no income-increase input.
 - Calculation explanations from the backend are in English only.
-- The synthetic worker Fatima has extra saved assessments in the demo database from browser runs before phase 5.
+- Some profiles, mainly Fatima, have extra saved assessments in the demo database from browser runs before phase 5. The reset command clears them.
 - Accessibility was checked with axe and the keyboard, not with a real screen reader or by people with disabilities.
 - Hindi and Marathi text has not been reviewed by fluent speakers.
 
 ## Next
 
-Phase 8: the full Ravi journey, demo and deployment guides, and the final checks.
+All planned phases are complete. What real use would need is listed in `DEPLOYMENT_GUIDE.md`.

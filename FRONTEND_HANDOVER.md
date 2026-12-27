@@ -3,6 +3,9 @@
 INCURSION 2027 · Financial Inclusion · FZ-4 · Team QUADRA
 Written 27 December 2026. Figures and test results below come from this machine on that date.
 
+> **Historical.** This describes the project before phase 3 was finished. For the current state see `README.md` and
+> `FRONTEND_DEVELOPMENT_STATUS.md`.
+
 ## Status in brief
 
 | Area | Status |

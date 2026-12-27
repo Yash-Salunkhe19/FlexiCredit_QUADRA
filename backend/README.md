@@ -46,7 +46,7 @@ Create a database named `flexicredit` (pgAdmin, or `createdb`), then edit `.env`
 
 ```powershell
 alembic upgrade head
-python -m app.services.seed
+python scripts/demo_data.py
 uvicorn app.main:create_app --factory --reload
 ```
 
@@ -103,6 +103,9 @@ Assessment outcomes: `within_capacity`, `conditional`, `outside_capacity`, `no_p
 | `suresh` | Cash daily wages, recent income loss and medical expense |
 | `kavita` | 24 months with a repeating seasonal peak |
 | `imran` | Only 4 months: shows the insufficient-data result |
+
+`python scripts/demo_data.py` adds missing profiles and saves a first assessment for each. With `--reset DATABASE_NAME` it deletes these seven
+profiles' records and assessments and creates them again; other workers are not touched, and it refuses when `APP_ENV=production`.
 
 Ravi's twelve earnings come from the proposal. Their **calendar order, platform split, savings (Rs 6,000) and
 loan terms (12 months, 24% a year) are illustrative choices** made here; edit `app/services/seed.py` to change them.
