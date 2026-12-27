@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { API } from './check-backend'
+const API = process.env.VITE_API_BASE_URL!
 
 export const LENDER = { 'X-Demo-Role': 'lender' }
 export const asWorker = (id: string) => ({ 'X-Demo-Role': 'worker', 'X-Demo-Worker-Id': id })

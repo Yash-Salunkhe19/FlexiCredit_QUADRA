@@ -1,9 +1,16 @@
 import { defineConfig } from '@playwright/test'
+import { existsSync } from 'node:fs'
 
-/** End-to-end tests run against the real backend, which must already be running and seeded. */
+// Browser tests use their own ports and their own database (see e2e/backend.py), so they never touch the demo data
+// or the app someone may have open on port 5173.
+export const API_PORT = 8011
+const APP = 'http://localhost:5183'
+process.env.VITE_API_BASE_URL = `http://127.0.0.1:${API_PORT}`
+const python = process.env.E2E_PYTHON ?? ['../backend/.venv/Scripts/python.exe', '../backend/.venv/bin/python'].find((p) => existsSync(p)) ?? 'python'
+const BUILD = 'node_modules/.e2e-dist'
+
 export default defineConfig({
   testDir: 'e2e',
-  globalSetup: './e2e/check-backend.ts',
   fullyParallel: true,
   workers: 3,
   timeout: 60_000,
@@ -12,10 +19,13 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: APP,
     channel: process.env.E2E_CHANNEL ?? 'msedge', // or "chrome"
     viewport: { width: 1440, height: 900 },
     screenshot: 'only-on-failure',
   },
-  webServer: { command: 'npm run build && npm run preview', url: 'http://localhost:5173', reuseExistingServer: true, timeout: 120_000 },
+  webServer: [
+    { command: `"${python}" e2e/backend.py ${API_PORT} ${APP}`, url: `http://127.0.0.1:${API_PORT}/docs`, reuseExistingServer: false, timeout: 60_000 },
+    { command: `node node_modules/vite/bin/vite.js build --outDir ${BUILD} --emptyOutDir --logLevel error && node e2e/serve.mjs ${BUILD} ${new URL(APP).port}`, url: APP, reuseExistingServer: false, timeout: 60_000 },
+  ],
 })
