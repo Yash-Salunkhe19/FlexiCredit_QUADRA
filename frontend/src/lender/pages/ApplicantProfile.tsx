@@ -3,7 +3,7 @@ import { useAffordability, useAlerts, useCashFlow, useCleaning, useIncome, useRe
 import { AlertList } from '@/components/AlertList'
 import { ChartCard, MonthlyLines } from '@/components/charts'
 import { ResilienceGauge } from '@/components/ResilienceGauge'
-import { Card, ErrorState, Loaded, Metric, Notice } from '@/components/ui'
+import { Card, ErrorState, Loaded, LoadingState, Metric, Notice } from '@/components/ui'
 import { formatInr, formatMonth, withRupees } from '@/lib/format'
 import { ApplicantHeader } from '../ApplicantHeader'
 import { DataQualityCard } from '../DataQualityCard'
@@ -16,16 +16,18 @@ export function ApplicantProfile() {
   const worker = useWorker(id)
   // The figures load alongside the worker record instead of waiting for it; an unknown applicant shows one error.
   if (worker.isError) return <ErrorState error={worker.error} onRetry={() => worker.refetch()} />
-  return <Profile key={id} id={id} />
+  return <Profile key={id} id={id} found={worker.isSuccess} />
 }
 
-function Profile({ id }: { id: string }) {
+function Profile({ id, found }: { id: string; found: boolean }) {
   const income = useIncome(id)
   const affordability = useAffordability(id)
   const flow = useCashFlow(id)
   const cleaning = useCleaning(id)
   const resilience = useResilience(id)
   const alerts = useAlerts(id, 'en', true)
+  // Until the applicant is known to exist, a failed figure may only mean the applicant does not.
+  if (!found && [income, affordability, flow, cleaning, resilience, alerts].some((q) => q.isError)) return <LoadingState />
   return (
     <>
       <ApplicantHeader id={id} action={<RunAssessment id={id} />} />
@@ -79,7 +81,7 @@ function Profile({ id }: { id: string }) {
         <Card title="Cash-flow alerts" subtitle="Current and past" className="md:col-span-2 xl:col-span-1"><Loaded query={alerts}>{(d) => <><AlertList alerts={d.alerts} /><p className="mt-3 text-xs text-muted">{d.disclaimer}</p></>}</Loaded></Card>
       </div>
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <TransactionsCard id={id} />
+        {found ? <TransactionsCard id={id} /> : <LoadingState />}
         <Loaded query={cleaning}>{(c) => <DataQualityCard data={c} />}</Loaded>
       </div>
     </>

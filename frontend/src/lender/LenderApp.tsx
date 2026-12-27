@@ -11,10 +11,12 @@ import { ChooseApplicant } from './pages/ChooseApplicant'
 import { Explainability } from './pages/Explainability'
 import { IncomeIntelligence } from './pages/IncomeIntelligence'
 import { Overview } from './pages/Overview'
+import { StressTesting } from './pages/StressTesting'
 
 const PER_APPLICANT = {
   income: <IncomeIntelligence />,
   affordability: <Affordability />,
+  stress: <StressTesting />,
   explainability: <Explainability />,
 }
 

@@ -88,9 +88,20 @@ function usePost<Body extends object, D>(path: string) {
   return useMutation({ mutationFn: (body: Body) => api.post<D>(path, body) })
 }
 
-// Hypothetical calculations: the backend stores nothing for these.
-export const useRunStress = () => usePost<Partial<T.StressRequest> & { worker_id: string }, T.Stress>('/stress-tests/run')
 export const useCompareEmis = () => usePost<{ worker_id: string; proposed_emis: string[] }, T.EmiComparison>('/affordability/compare')
-export const useSimulate = () => usePost<Partial<T.TwinRequest> & { worker_id: string }, T.Twin>('/digital-twin/simulate')
-export const useRepaymentOptions = () => usePost<Partial<T.RepaymentRequest> & { worker_id: string }, T.Repayment>('/repayment/options')
-export const useFairnessCheck = () => usePost<{ worker_ids: string[] }, T.Fairness>('/fairness/check')
+
+/**
+ * Hypothetical calculations. The backend stores nothing for these POSTs, so they are read like any other query:
+ * the last result stays on screen while the next one is calculated.
+ */
+function useCalculation<Body extends object, D>(path: string, body: Body | null) {
+  const api = useApi()
+  const who = api.session.role === 'worker' ? api.session.workerId : 'lender'
+  return useQuery({ queryKey: [who, path, body], queryFn: () => api.post<D>(path, body!), enabled: !!body, placeholderData: keepPreviousData })
+}
+
+type For<R> = Partial<R> & { worker_id: string }
+export const useStressRun = (body: For<T.StressRequest> | null) => useCalculation<For<T.StressRequest>, T.Stress>('/stress-tests/run', body)
+export const useSimulation = (body: For<T.TwinRequest>) => useCalculation<For<T.TwinRequest>, T.Twin>('/digital-twin/simulate', body)
+export const useRepaymentPlan = (body: For<T.RepaymentRequest>) => useCalculation<For<T.RepaymentRequest>, T.Repayment>('/repayment/options', body)
+export const useFairness = (workerIds: string[]) => useCalculation<{ worker_ids: string[] }, T.Fairness>('/fairness/check', workerIds.length ? { worker_ids: workerIds } : null)

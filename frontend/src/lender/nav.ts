@@ -1,4 +1,4 @@
-import { Banknote, ChartNoAxesCombined, FileText, LayoutDashboard, type LucideIcon, Users } from 'lucide-react'
+import { Activity, Banknote, ChartNoAxesCombined, FileText, LayoutDashboard, type LucideIcon, Users } from 'lucide-react'
 
 export type NavItem = { section: string; label: string; icon: LucideIcon; perApplicant?: boolean }
 
@@ -7,5 +7,6 @@ export const NAV: NavItem[] = [
   { section: 'applicants', label: 'Applicants', icon: Users },
   { section: 'income', label: 'Income Intelligence', icon: ChartNoAxesCombined, perApplicant: true },
   { section: 'affordability', label: 'Affordability Assessment', icon: Banknote, perApplicant: true },
+  { section: 'stress', label: 'Stress Testing', icon: Activity, perApplicant: true },
   { section: 'explainability', label: 'Explainability', icon: FileText, perApplicant: true },
 ]
