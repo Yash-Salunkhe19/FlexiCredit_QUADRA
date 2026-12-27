@@ -12,6 +12,7 @@ import { DigitalTwin } from './pages/DigitalTwin'
 import { Explainability } from './pages/Explainability'
 import { IncomeIntelligence } from './pages/IncomeIntelligence'
 import { Overview } from './pages/Overview'
+import { RepaymentPlanner } from './pages/RepaymentPlanner'
 import { StressTesting } from './pages/StressTesting'
 
 const PER_APPLICANT = {
@@ -19,6 +20,7 @@ const PER_APPLICANT = {
   affordability: <Affordability />,
   stress: <StressTesting />,
   twin: <DigitalTwin />,
+  repayment: <RepaymentPlanner />,
   explainability: <Explainability />,
 }
 
