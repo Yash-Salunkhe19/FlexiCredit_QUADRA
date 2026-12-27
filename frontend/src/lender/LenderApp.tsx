@@ -1,0 +1,41 @@
+import { useMemo } from 'react'
+import { Route, Routes } from 'react-router'
+import { createClient } from '@/api/client'
+import { ApiContext } from '@/api/hooks'
+import { EmptyState } from '@/components/ui'
+import { LenderLayout } from './LenderLayout'
+import { Affordability } from './pages/Affordability'
+import { ApplicantProfile } from './pages/ApplicantProfile'
+import { Applicants } from './pages/Applicants'
+import { ChooseApplicant } from './pages/ChooseApplicant'
+import { Explainability } from './pages/Explainability'
+import { IncomeIntelligence } from './pages/IncomeIntelligence'
+import { Overview } from './pages/Overview'
+
+const PER_APPLICANT = {
+  income: <IncomeIntelligence />,
+  affordability: <Affordability />,
+  explainability: <Explainability />,
+}
+
+export default function LenderApp() {
+  const api = useMemo(() => createClient({ role: 'lender' }), [])
+  return (
+    <ApiContext value={api}>
+      <Routes>
+        <Route element={<LenderLayout />}>
+          <Route index element={<Overview />} />
+          <Route path="applicants" element={<Applicants />} />
+          <Route path="applicants/:id" element={<ApplicantProfile />} />
+          {Object.entries(PER_APPLICANT).map(([section, page]) => (
+            <Route key={section} path={section}>
+              <Route index element={<ChooseApplicant section={section} />} />
+              <Route path=":id" element={page} />
+            </Route>
+          ))}
+          <Route path="*" element={<EmptyState title="Page not found">Choose a section from the menu.</EmptyState>} />
+        </Route>
+      </Routes>
+    </ApiContext>
+  )
+}

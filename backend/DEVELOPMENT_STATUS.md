@@ -1,0 +1,43 @@
+# Development status
+
+Last updated: 27 December 2026. All planned backend phases are complete.
+
+| Phase | Implemented | Tests | Verified |
+|---|---|---:|---|
+| 1 Foundation | App, configuration, errors, logging, health, migrations | 7 | Yes |
+| 2 Data foundation | 10 tables, 7 synthetic profiles, worker APIs, demo access | 19 | Yes |
+| 3 Cleaning | Duplicates, refunds, reversals, transfers, loans, quality | 16 | Yes |
+| 4 Income | Average, P25, volatility, gaps, dependency, seasons | 20 | Yes |
+| 5 Affordability | Agreed formula, EMI comparison | 21 | Yes |
+| 6 Stress | Three scenarios, average-income baseline | 15 | Yes |
+| 7 Assessment | Saved snapshots, explanations, recommendations | 33 | Yes |
+| 8A Digital Twin | One-month and lasting what-ifs | 15 | Yes |
+| 8B Shock Detector | Five rules with severity | 13 | Yes |
+| 8C Repayment | Durations, instalments, due dates | 11 | Yes |
+| 8D Fairness | Category-label check through the real pipeline | 5 | Yes |
+| 8E Resilience | Documented 0-100 indicator | 8 | Yes |
+| 8F Languages | English, Hindi, Marathi | 12 | Yes |
+
+**Latest full run:** 195 passed, 0 failed, 0 skipped. Coverage 99% (branches included).
+Environment: Python 3.13, PostgreSQL 19, Windows 11.
+
+Also checked on a running server: migrations up, down and up again; seeding twice; Ravi's figures over HTTP.
+
+## Ravi, checked against the proposal
+
+P25 25,500; maximum EMI 4,500; headroom 700; normal +4,200, lean -2,800, severe -10,300.
+
+## Defects found by the regression cycle and fixed
+
+- Equal amounts could be worded differently in explanations (inputs were not normalised to paise).
+- Rounding residue added a false extra month to repayment schedules.
+
+## Known issues
+
+- Demo headers are not authentication.
+- Hindi and Marathi wording has not been reviewed by fluent speakers.
+- Not tested: load, simultaneous uploads, other operating systems, deployment.
+
+## Next planned phase
+
+Frontend work (lender dashboard, worker app) has not been started, as instructed.

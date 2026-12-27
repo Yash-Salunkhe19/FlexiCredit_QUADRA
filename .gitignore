@@ -1,0 +1,68 @@
+# Secrets and local configuration (the example files stay tracked)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+.pgpass
+pgpass.conf
+credentials*.json
+secrets*.json
+service-account*.json
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node and frontend builds
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+
+# Test output and coverage
+.coverage
+.coverage.*
+coverage/
+htmlcov/
+test-results/
+playwright-report/
+blob-report/
+
+# PostgreSQL data, dumps and backups
+pgdata/
+pg_data/
+postgres-data/
+backups/
+*.dump
+*.backup
+*.sql.gz
+*backup*.sql
+*dump*.sql
+
+# Logs and temporary files
+*.log
+logs/
+*.tmp
+*.temp
+*.bak
+*.swp
+tmp/
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.code-workspace
+.DS_Store
+Thumbs.db
+desktop.ini

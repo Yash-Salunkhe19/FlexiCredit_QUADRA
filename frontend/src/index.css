@@ -1,0 +1,45 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', 'Noto Sans Devanagari Variable', system-ui, sans-serif;
+
+  /* Brand palette */
+  --color-navy: #102b46;
+  --color-teal: #176b58;
+  --color-mint: #e8f1ed;
+  --color-canvas: #f4f6f8;
+  --color-amber: #e5a044;
+  --color-risk: #d95d59;
+  --color-ink: #172b3a;
+  --color-slate: #718096;
+
+  /* Accessible steps of the same hues, for small text and tinted surfaces */
+  --color-muted: #586a7e;
+  --color-amber-ink: #855410;
+  --color-amber-tint: #fdf4e6;
+  --color-risk-ink: #ad3733;
+  --color-risk-tint: #fcefee;
+  --color-line: #e3e8ed;
+
+  /* Chart series, fixed order; checked for colour-vision separation */
+  --color-series-1: #0b8063;
+  --color-series-2: #5b8def;
+  --color-series-3: #c2703d;
+  --color-series-4: #8a63b8;
+}
+
+@layer base {
+  body { @apply bg-canvas font-sans text-ink antialiased; }
+  h1, h2, h3 { @apply text-navy; }
+  button, [role='button'], select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; }
+  input[type='range'] { accent-color: var(--color-teal); }
+}
+
+@utility card { @apply rounded-2xl border border-line bg-white; }
+@utility num { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
