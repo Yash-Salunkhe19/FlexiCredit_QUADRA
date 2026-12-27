@@ -115,7 +115,7 @@ export function MonthlyColumns({ data, references = [], label, height = 280, ser
   const refs = references.filter((r) => r.value != null)
   return (
     <>
-      <Frame label={`${label}. ${refs.map((r) => `${r.label} ${formatInr(r.value)}`).join(', ')}`} height={height}>
+      <Frame label={`${label}: ${[...rows.map((r) => `${r.month} ${formatInr(r.amount)}`), ...refs.map((r) => `${r.label} ${formatInr(r.value)}`)].join(', ')}`} height={height}>
         <BarChart data={rows} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} accessibilityLayer={false}>
           <CartesianGrid vertical={false} stroke="var(--color-line)" />
           <XAxis dataKey="month" {...plain} minTickGap={12} />
@@ -151,7 +151,7 @@ export function MonthlyLines({ data, series, label, height = 260 }: {
       <ul className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
         {series.map((s, i) => <li key={s.key} className="flex items-center gap-2"><span className="h-0.5 w-4 rounded" style={{ background: SERIES[i] }} aria-hidden />{s.name}</li>)}
       </ul>
-      <Frame label={label} height={height}>
+      <Frame label={`${label}. ${series.map((s) => `${s.name}: ${data.map((d) => `${d.month} ${formatInr(d[s.key])}`).join(', ')}`).join('. ')}`} height={height}>
         <LineChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} accessibilityLayer={false}>
           <CartesianGrid vertical={false} stroke="var(--color-line)" />
           <XAxis dataKey="month" {...plain} minTickGap={12} />
@@ -188,8 +188,8 @@ export function SurplusBars({ data, label, height = 260, zeroLabel = 'Required b
 }
 
 /** Two values per group, such as now and simulated. The first is neutral, so the second stands out. */
-export function PairedBars({ data, names, label, height = 300, sign = true }: { data: { name: string; a: string; b: string }[]; names: [string, string]; label: string; height?: number; /** Mark gains with a plus. */ sign?: boolean }) {
-  const rows = data.map((d) => ({ ...d, va: plot(d.a), vb: plot(d.b), ta: formatInr(d.a, { sign }), tb: formatInr(d.b, { sign }) }))
+export function PairedBars({ data, names, label, height = 300, sign = true }: { data: { name: string; a: Money; b: Money }[]; names: [string, string]; label: string; height?: number; /** Mark gains with a plus. */ sign?: boolean }) {
+  const rows = data.map((d) => ({ ...d, va: d.a == null ? null : plot(d.a), vb: d.b == null ? null : plot(d.b), ta: formatInr(d.a, { sign }), tb: formatInr(d.b, { sign }) }))
   const colours = [NEUTRAL, SERIES[0]!]
   const text = { fontSize: 11, fontWeight: 600, fill: 'var(--color-ink)' }
   return (

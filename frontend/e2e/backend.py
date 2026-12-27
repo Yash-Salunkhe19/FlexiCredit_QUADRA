@@ -1,7 +1,7 @@
 """Starts a backend for browser tests on its own throwaway database, so tests never touch the demo data.
 
 Needs TEST_DATABASE_URL (environment or backend/.env), the same setting the backend's own tests use.
-The database is recreated and seeded on every start. Any other database is left alone.
+The database is recreated and seeded on every start, and removed after the run ("--drop"). Any other database is left alone.
 """
 
 import os
@@ -24,6 +24,8 @@ if __name__ == "__main__":
     url = make_url(admin)
     with psycopg.connect(url.set(drivername="postgresql").render_as_string(hide_password=False), autocommit=True) as conn:
         conn.execute(f'DROP DATABASE IF EXISTS "{NAME}" WITH (FORCE)')
+        if sys.argv[1] == "--drop":
+            sys.exit()
         conn.execute(f'CREATE DATABASE "{NAME}"')
     os.environ |= {
         "DATABASE_URL": url.set(database=NAME).render_as_string(hide_password=False),

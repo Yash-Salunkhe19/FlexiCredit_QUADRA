@@ -53,7 +53,7 @@ function ApplicantTable({ workers }: { workers: WorkerListItem[] }) {
         <EmptyState title="No applicants match" action={<Button variant="secondary" onClick={() => setParams({}, { replace: true })}>Clear filters</Button>}>Try another name, category or status.</EmptyState>
       ) : (
         <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label="Applicants">
-          <table className="w-full sm:min-w-[720px] text-sm">
+          <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-line text-left">
                 {HEADERS.map((h) => {
@@ -65,7 +65,7 @@ function ApplicantTable({ workers }: { workers: WorkerListItem[] }) {
                     </th>
                   )
                 })}
-                <th scope="col" className="hidden px-4 sm:table-cell"><span className="sr-only">Action</span></th>
+                <th scope="col" className="hidden px-4 xl:table-cell"><span className="sr-only">Action</span></th>
               </tr>
             </thead>
             <tbody>
@@ -78,7 +78,7 @@ function ApplicantTable({ workers }: { workers: WorkerListItem[] }) {
                     <td className="num hidden whitespace-nowrap px-4 py-3 text-right sm:table-cell">{months.has(w.id) ? `${months.get(w.id)} months` : '…'}</td>
                     <td className="num px-4 py-3 text-right font-medium">{formatInr(latest.get(w.id)?.maximum_affordable_emi)}</td>
                     <td className="hidden px-4 py-3 sm:table-cell"><StatusBadge tone={o.tone}>{o.label}</StatusBadge></td>
-                    <td className="hidden px-4 py-3 text-right sm:table-cell"><Link to={`/lender/applicants/${w.id}`} aria-label={`View profile of ${w.name}`} className="whitespace-nowrap font-medium text-teal hover:underline">View profile</Link></td>
+                    <td className="hidden px-4 py-3 text-right xl:table-cell"><Link to={`/lender/applicants/${w.id}`} aria-label={`View profile of ${w.name}`} className="whitespace-nowrap font-medium text-teal hover:underline">View profile</Link></td>
                   </tr>
                 )
               })}

@@ -17,8 +17,9 @@ Last updated: 27 December 2026. All planned backend phases are complete.
 | 8D Fairness | Category-label check through the real pipeline | 5 | Yes |
 | 8E Resilience | Documented 0-100 indicator | 8 | Yes |
 | 8F Languages | English, Hindi, Marathi | 12 | Yes |
+| Demo data | Command to prepare or reset the synthetic profiles | 8 | Yes |
 
-**Latest full run:** 195 passed, 0 failed, 0 skipped. Coverage 99% (branches included).
+**Latest full run:** 203 passed, 0 failed, 0 skipped. Coverage was 99% (branches included) when the 195 tests of phases 1 to 8 were last measured.
 Environment: Python 3.13, PostgreSQL 19, Windows 11.
 
 Also checked on a running server: migrations up, down and up again; seeding twice; Ravi's figures over HTTP.
@@ -38,6 +39,6 @@ P25 25,500; maximum EMI 4,500; headroom 700; normal +4,200, lean -2,800, severe 
 - Hindi and Marathi wording has not been reviewed by fluent speakers.
 - Not tested: load, simultaneous uploads, other operating systems, deployment.
 
-## Next planned phase
+## Frontend
 
-Frontend work (lender dashboard, worker app) has not been started, as instructed.
+Both applications are complete; see `FRONTEND_DEVELOPMENT_STATUS.md`. They needed no change to the backend's calculations or endpoints.

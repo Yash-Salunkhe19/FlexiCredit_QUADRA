@@ -11,11 +11,14 @@ export function useApi(): ApiClient {
   return api
 }
 
-/** Cache keys start with the role, so one interface can never show data fetched for the other. */
+/**
+ * Cache keys start with the role, so one interface can never show data fetched for the other.
+ * Reads are cancelled when nothing on screen needs them any more, such as after switching applicant.
+ */
 function useGet<D>(path: string, params?: object, enabled = true) {
   const api = useApi()
   const who = api.session.role === 'worker' ? api.session.workerId : 'lender'
-  return useQuery({ queryKey: [who, path, params ?? null], queryFn: () => api.get<D>(path, params), enabled })
+  return useQuery({ queryKey: [who, path, params ?? null], queryFn: ({ signal }) => api.get<D>(path, params, signal), enabled })
 }
 
 export const useWorkers = () => useGet<T.WorkerList>('/workers', { limit: 100 })
@@ -44,7 +47,7 @@ export function useTransactions(id: string, classification: string, offset: numb
   const params = { worker_id: id, classification: classification || undefined, offset, limit }
   return useQuery({
     queryKey: [api.session.role, 'transactions', params],
-    queryFn: () => api.get<T.CleanedTransactionList>('/transactions', params),
+    queryFn: ({ signal }) => api.get<T.CleanedTransactionList>('/transactions', params, signal),
     placeholderData: keepPreviousData,
   })
 }
@@ -55,7 +58,7 @@ export function useLatestAssessments(ids: string[]) {
   return useQueries({
     queries: ids.map((id) => ({
       queryKey: ['lender', '/assessments', { worker_id: id, limit: 1 }],
-      queryFn: () => api.get<T.AssessmentHistory>('/assessments', { worker_id: id, limit: 1 }),
+      queryFn: ({ signal }) => api.get<T.AssessmentHistory>('/assessments', { worker_id: id, limit: 1 }, signal),
     })),
     combine: (results) => ({
       isPending: results.some((r) => r.isPending),
@@ -71,7 +74,7 @@ export function useHistoryLengths(ids: string[]) {
   return useQueries({
     queries: ids.map((id) => ({
       queryKey: ['lender', `/income/${id}/average`],
-      queryFn: async () => ({ id, months: (await api.get<{ months_observed: number }>(`/income/${id}/average`)).months_observed }),
+      queryFn: async ({ signal }) => ({ id, months: (await api.get<{ months_observed: number }>(`/income/${id}/average`, undefined, signal)).months_observed }),
     })),
     combine: (results) => new Map(results.flatMap((r) => (r.data ? [[r.data.id, r.data.months] as const] : []))),
   })
@@ -100,7 +103,7 @@ export const useCompareEmis = () => usePost<{ worker_id: string; proposed_emis: 
 function useCalculation<Body extends object, D>(path: string, body: Body | null) {
   const api = useApi()
   const who = api.session.role === 'worker' ? api.session.workerId : 'lender'
-  return useQuery({ queryKey: [who, path, body], queryFn: () => api.post<D>(path, body!), enabled: !!body, placeholderData: keepPreviousData })
+  return useQuery({ queryKey: [who, path, body], queryFn: ({ signal }) => api.post<D>(path, body!, signal), enabled: !!body, placeholderData: keepPreviousData })
 }
 
 type For<R> = Partial<R> & { worker_id: string }

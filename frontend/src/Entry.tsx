@@ -1,5 +1,5 @@
 import { ArrowRight, Building2, Smartphone } from 'lucide-react'
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { createClient, toApiError } from './api/client'
 import type { Worker } from './api/types'
@@ -13,6 +13,11 @@ export function Entry() {
   const [workerId, setWorkerId] = useState(DEFAULT_WORKER)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    document.title = 'FlexiCredit'
+    // Fetch both apps while the person is choosing, so either opens at once. If this fails, opening one tries again.
+    for (const app of [() => import('./worker/WorkerApp'), () => import('./lender/LenderApp')]) app().catch(() => {})
+  }, [])
 
   async function openWorker(event: FormEvent) {
     event.preventDefault()
@@ -70,9 +75,9 @@ export function Entry() {
         </section>
         </div>
       </main>
-      <p className="mx-auto mt-8 max-w-5xl px-6 pb-10 text-center text-sm text-muted sm:px-10">
+      <footer className="mx-auto mt-8 max-w-5xl px-6 pb-10 text-center text-sm text-muted sm:px-10">
         Prototype with synthetic people and data. Choosing a view is not a sign-in, and FlexiCredit never approves or rejects a loan.
-      </p>
+      </footer>
     </div>
   )
 }

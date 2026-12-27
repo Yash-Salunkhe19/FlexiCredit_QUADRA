@@ -43,7 +43,7 @@ function Overview({ profile, income }: { profile: FinancialProfile; income?: Inc
         <Tile icon={ShoppingBasket} tint="bg-amber-tint" label={t.home.expenses} value={formatInr(month?.essential_expenses)} testId="home-expenses"
           note={month && Number(month.discretionary_expenses) > 0 ? t.home.otherSpending(formatInr(month.discretionary_expenses)) : month && formatMonth(month.month, locale)} />
         <Tile icon={CreditCard} tint="bg-[#e9eef8]" label={t.home.emis} value={formatInr(profile.total_existing_emi)} note={t.home.everyMonth} testId="home-emis" />
-        <Tile icon={PiggyBank} tint="bg-[#d9eae3]" label={t.home.savings} value={formatInr(balance?.savings)} note={asOf ?? t.home.notRecorded} testId="home-savings" />
+        <Tile icon={PiggyBank} tint="bg-[#dff0e8]" label={t.home.savings} value={formatInr(balance?.savings)} note={asOf ?? t.home.notRecorded} testId="home-savings" />
         <Tile icon={Wallet} tint="bg-white" label={t.home.balance} value={formatInr(balance?.available_balance)} note={asOf ?? t.home.notRecorded} testId="home-balance" />
       </div>
     </section>
