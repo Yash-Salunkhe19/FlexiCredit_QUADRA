@@ -8,6 +8,7 @@ import { MessageList } from '@/components/Messages'
 import { Button, Card, ErrorState, Loaded, Metric, Notice, StatusBadge } from '@/components/ui'
 import { formatInr, humanise, isNegative, withRupees } from '@/lib/format'
 import { AFFORDABILITY, describe } from '@/lib/status'
+import { amountError } from '@/lib/validate'
 import { ApplicantHeader } from '../ApplicantHeader'
 import { RunAssessment } from '../RunAssessment'
 
@@ -21,8 +22,9 @@ function CompareEmis({ id, a }: { id: string; a: Data }) {
   const [tried, setTried] = useState<string[]>([])
   function submit(e: FormEvent) {
     e.preventDefault()
-    if (!/^\d{1,9}(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) return setError('Enter an amount above zero, with at most two decimals.')
-    setError('')
+    const problem = amountError(amount)
+    setError(problem ?? '')
+    if (problem) return
     const next = [...new Set([...tried, amount])].slice(-6)
     setTried(next)
     setAmount('')

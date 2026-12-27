@@ -112,6 +112,19 @@ test('the profile does not wait for the worker record before loading figures', a
   await expect(page.getByRole('heading', { level: 1, name: 'Ravi' })).toBeVisible()
 })
 
+test('an unknown applicant shows one error, whichever request fails first', async ({ page }) => {
+  let release = () => {}
+  const held = new Promise<void>((resolve) => { release = resolve })
+  await page.route('**/api/v1/workers/ghost', async (r) => { await held; await r.continue() })
+  const others = Promise.all(['income/ghost/analytics', 'affordability/ghost', 'cleaning-summary'].map((u) => page.waitForResponse((r) => r.url().includes(u) && r.status() === 404)))
+  await page.goto('/lender/applicants/ghost')
+  await others
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  release()
+  await expect(page.getByRole('alert')).toHaveCount(1)
+  await expect(page.getByRole('alert')).toContainText("'ghost' was not found")
+})
+
 for (const width of [360, 768, 1366]) {
   test(`assessment screens fit ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })

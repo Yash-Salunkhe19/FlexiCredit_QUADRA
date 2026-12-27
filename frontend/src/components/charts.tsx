@@ -11,7 +11,7 @@ const tick = { fontSize: 12, fill: 'var(--color-muted)' }
 const plain = { axisLine: false, tickLine: false, tick }
 const REF = { stroke: 'var(--color-muted)', strokeWidth: 1.5, strokeDasharray: '6 4' }
 
-export type Column<R> = { header: string; cell: (row: R) => ReactNode; align?: 'right'; /** Left out on phones, where the row must fit. */ wide?: boolean }
+export type Column<R> = { header: string; cell: (row: R) => ReactNode; align?: 'right'; /** Left out on phones, where the row must fit; 'xl' leaves it out on tablets too. */ wide?: boolean | 'xl' }
 
 export function DataTable<R>({ rows, columns, caption }: { rows: R[]; columns: Column<R>[]; caption: string }) {
   return (
@@ -20,13 +20,13 @@ export function DataTable<R>({ rows, columns, caption }: { rows: R[]; columns: C
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="border-b border-line text-left text-muted">
-            {columns.map((c) => <th key={c.header} scope="col" className={cx('whitespace-nowrap py-2 pr-4 font-medium last:pr-0', c.align && 'text-right', c.wide && 'hidden sm:table-cell')}>{c.header}</th>)}
+            {columns.map((c) => <th key={c.header} scope="col" className={cx('py-2 pr-4 align-bottom font-medium last:pr-0', c.align && 'text-right', c.wide && (c.wide === 'xl' ? 'hidden xl:table-cell' : 'hidden sm:table-cell'))}>{c.header}</th>)}
           </tr>
         </thead>
         <tbody>
           {rows.map((row, i) => (
             <tr key={i} className="border-b border-line/60 last:border-0">
-              {columns.map((c) => <td key={c.header} className={cx('py-2.5 pr-4 last:pr-0', c.align && 'num whitespace-nowrap text-right', c.wide && 'hidden sm:table-cell')}>{c.cell(row)}</td>)}
+              {columns.map((c) => <td key={c.header} className={cx('py-2.5 pr-4 last:pr-0', c.align && 'num whitespace-nowrap text-right', c.wide && (c.wide === 'xl' ? 'hidden xl:table-cell' : 'hidden sm:table-cell'))}>{c.cell(row)}</td>)}
             </tr>
           ))}
         </tbody>
@@ -172,10 +172,10 @@ export function SurplusBars({ data, label, height = 260, zeroLabel = 'Required b
   const rows = data.map((d) => ({ ...d, value: plot(d.amount), text: formatInr(d.amount, { sign: true }) }))
   return (
     <Frame label={`${label}: ${rows.map((r) => `${r.name} ${r.text}`).join(', ')}`} height={height}>
-      <BarChart data={rows} margin={{ top: 28, right: 8, left: 0, bottom: 20 }} accessibilityLayer={false}>
+      <BarChart data={rows} margin={{ top: 4, right: 8, left: 0, bottom: 0 }} accessibilityLayer={false}>
         <CartesianGrid vertical={false} stroke="var(--color-line)" />
-        <XAxis dataKey="name" {...plain} orientation="top" />
-        <YAxis {...plain} width={52} tickFormatter={axisInr} />
+        <XAxis dataKey="name" {...plain} />
+        <YAxis {...plain} width={56} tickFormatter={axisInr} padding={{ top: 20, bottom: 20 }} />
         <Tooltip cursor={{ fill: 'var(--color-canvas)' }} content={({ payload }) => (payload?.[0] ? <Tip title={payload[0].payload.name} rows={[{ label: valueLabel, value: payload[0].payload.text }]} /> : null)} />
         <ReferenceLine y={0} stroke="var(--color-navy)" label={{ value: zeroLabel, position: 'insideBottomRight', fontSize: 11, fill: 'var(--color-muted)' }} />
         <Bar dataKey="value" maxBarSize={48} radius={[4, 4, 0, 0]} isAnimationActive={false}>
@@ -184,6 +184,29 @@ export function SurplusBars({ data, label, height = 260, zeroLabel = 'Required b
         </Bar>
       </BarChart>
     </Frame>
+  )
+}
+
+/** Two values per group, such as now and simulated. The first is neutral, so the second stands out. */
+export function PairedBars({ data, names, label, height = 300 }: { data: { name: string; a: string; b: string }[]; names: [string, string]; label: string; height?: number }) {
+  const rows = data.map((d) => ({ ...d, va: plot(d.a), vb: plot(d.b), ta: formatInr(d.a, { sign: true }), tb: formatInr(d.b, { sign: true }) }))
+  const colours = [NEUTRAL, SERIES[0]!]
+  const text = { fontSize: 11, fontWeight: 600, fill: 'var(--color-ink)' }
+  return (
+    <>
+      <ul className="mb-3 flex gap-5 text-sm text-muted">{names.map((n, i) => <li key={n} className="flex items-center gap-2"><span className="size-2.5 rounded-sm" style={{ background: colours[i] }} aria-hidden />{n}</li>)}</ul>
+      <Frame label={`${label}: ${rows.map((r) => `${r.name} ${r.ta} and ${r.tb}`).join(', ')}`} height={height}>
+        <BarChart data={rows} barGap={12} margin={{ top: 4, right: 8, left: 0, bottom: 0 }} accessibilityLayer={false}>
+          <CartesianGrid vertical={false} stroke="var(--color-line)" />
+          <XAxis dataKey="name" {...plain} />
+          <YAxis {...plain} width={56} tickFormatter={axisInr} padding={{ top: 20, bottom: 20 }} />
+          <Tooltip cursor={{ fill: 'var(--color-canvas)' }} content={({ payload }) => (payload?.[0] ? <Tip title={payload[0].payload.name} rows={[{ label: names[0], value: payload[0].payload.ta, colour: colours[0] }, { label: names[1], value: payload[0].payload.tb, colour: colours[1] }]} /> : null)} />
+          <ReferenceLine y={0} stroke="var(--color-navy)" />
+          <Bar dataKey="va" fill={colours[0]} maxBarSize={40} radius={[4, 4, 0, 0]} isAnimationActive={false}><LabelList dataKey="ta" position="top" style={text} className="max-sm:hidden" /></Bar>
+          <Bar dataKey="vb" fill={colours[1]} maxBarSize={40} radius={[4, 4, 0, 0]} isAnimationActive={false}><LabelList dataKey="tb" position="top" style={text} className="max-sm:hidden" /></Bar>
+        </BarChart>
+      </Frame>
+    </>
   )
 }
 

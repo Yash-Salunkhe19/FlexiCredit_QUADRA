@@ -16,6 +16,9 @@ export function formatInr(value: Money, options: { sign?: boolean } = {}): strin
   return `${prefix}₹${head ? `${head},` : ''}${tail}${/[1-9]/.test(paise) ? `.${paise.padEnd(2, '0').slice(0, 2)}` : ''}`
 }
 
+/** An amount as a person would type it: "3800.00" -> "3800". */
+export const toInput = (value: Money): string => (value ?? '').replace(/\.00$/, '')
+
 /** For chart geometry only. Displayed figures always use the original string. */
 export const plot = (value: Money): number => Number(value ?? 0)
 
