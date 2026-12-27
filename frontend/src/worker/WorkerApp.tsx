@@ -7,6 +7,7 @@ import { session } from '@/lib/session'
 import { LanguageProvider, useI18n } from './i18n'
 import { Failed, WorkerContext } from './parts'
 import { Home } from './pages/Home'
+import { MyIncome } from './pages/MyIncome'
 import { WorkerLayout } from './WorkerLayout'
 
 function NotFound() {
@@ -26,7 +27,8 @@ function Screens({ id }: { id: string }) {
       <Routes>
         <Route element={<WorkerLayout />}>
           <Route index element={<Home />} />
-          {(['income', 'simulator', 'insights', 'profile'] as const).map((p) => <Route key={p} path={p} element={<h1 className="text-2xl font-semibold">{t.nav[p]}</h1>} />)}
+          <Route path="income" element={<MyIncome />} />
+          {(['simulator', 'insights', 'profile'] as const).map((p) => <Route key={p} path={p} element={<h1 className="text-2xl font-semibold">{t.nav[p]}</h1>} />)}
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

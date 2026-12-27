@@ -1,5 +1,4 @@
 import { CreditCard, Lightbulb, PiggyBank, ShoppingBasket, SlidersHorizontal, Wallet } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useAffordability, useAlerts, useIncome, useProfile, useRecommendations } from '@/api/hooks'
 import type { Affordability, FinancialProfile, Income } from '@/api/types'
@@ -8,7 +7,7 @@ import { cx, StatusBadge } from '@/components/ui'
 import { formatDate, formatInr, formatMonth, isNegative } from '@/lib/format'
 import { AFFORDABILITY, describe } from '@/lib/status'
 import { useI18n } from '../i18n'
-import { AlertItem, Go, Loaded, Panel, Title, useMe, word } from '../parts'
+import { AlertItem, Go, Loaded, Pair, Panel, Title, useMe, word } from '../parts'
 
 function Tile({ icon: Icon, label, value, note, tint, testId }: { icon: typeof Wallet; label: string; value: string; note?: string; tint: string; testId: string }) {
   return (
@@ -63,15 +62,6 @@ function WhatIf() {
         {['10', '20', '30'].map((pct) => <Link key={pct} to={`/worker/simulator?less=${pct}`} className="grid min-h-12 place-items-center rounded-2xl bg-white px-2 py-2 text-center text-sm font-semibold leading-tight text-teal hover:bg-mint focus-visible:outline-white">{t.home.less(pct)}</Link>)}
       </div>
     </section>
-  )
-}
-
-export function Pair({ label, value, testId, tone }: { label: ReactNode; value: ReactNode; testId?: string; tone?: 'risk' | 'good' }) {
-  return (
-    <div className="flex items-baseline justify-between gap-4 py-2.5">
-      <dt className="text-muted">{label}</dt>
-      <dd data-testid={testId} className={cx('num whitespace-nowrap text-lg font-semibold', tone === 'risk' ? 'text-risk-ink' : tone === 'good' ? 'text-teal' : 'text-navy')}>{value}</dd>
-    </div>
   )
 }
 

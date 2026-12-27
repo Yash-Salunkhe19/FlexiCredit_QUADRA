@@ -1,11 +1,12 @@
 import type { UseQueryResult } from '@tanstack/react-query'
-import { ArrowLeft, ChevronRight, CircleAlert, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, Check, ChevronRight, CircleAlert, TriangleAlert } from 'lucide-react'
 import { createContext, type ReactNode, useContext } from 'react'
 import { Link } from 'react-router'
 import { ApiError, toApiError } from '@/api/client'
+import { useAssessments, useExplanation } from '@/api/hooks'
 import type { Alert, Worker } from '@/api/types'
 import { cx, ErrorState, LoadingState } from '@/components/ui'
-import { humanise } from '@/lib/format'
+import { formatDate, humanise } from '@/lib/format'
 import { useI18n } from './i18n'
 
 export const WorkerContext = createContext<Worker | null>(null)
@@ -85,4 +86,51 @@ export function AlertItem({ alert, children }: { alert: Alert; children?: ReactN
 /** A link that looks like a button. */
 export function Go({ to, children, quiet }: { to: string; children: ReactNode; quiet?: boolean }) {
   return <Link to={to} className={cx('inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl font-medium', quiet ? '-my-2 text-sm text-teal hover:underline' : 'w-full bg-teal px-5 text-white hover:bg-[#125546]')}>{children}<ChevronRight className="size-4" aria-hidden /></Link>
+}
+
+/**
+ * Sentences from the latest saved assessment, already translated by the backend, limited to the given message codes.
+ * Shows nothing when the worker has not been assessed yet.
+ */
+export function Explained({ codes, title }: { codes: string[]; title: string }) {
+  const me = useMe()
+  const { t, language, locale } = useI18n()
+  const latest = useAssessments(me.id).data?.items[0]
+  const explanation = useExplanation(latest?.id, language)
+  const items = [...(explanation.data?.explanation ?? []), ...(explanation.data?.risks ?? [])].filter((m) => codes.includes(m.code))
+  if (!latest || !items.length) return null
+  return (
+    <Panel title={title} subtitle={t.income.assessedOn(formatDate(latest.created_at, locale))}>
+      <ul className="space-y-3">
+        {items.map((m, i) => <li key={i} className="flex gap-3 leading-relaxed"><Check className="mt-1 size-4 shrink-0 text-teal" aria-hidden />{m.text}</li>)}
+      </ul>
+    </Panel>
+  )
+}
+
+export function Pair({ label, value, testId, tone }: { label: ReactNode; value: ReactNode; testId?: string; tone?: 'risk' | 'good' }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 py-2.5">
+      <dt className="text-muted">{label}</dt>
+      <dd data-testid={testId} className={cx('num text-right text-lg font-semibold', tone === 'risk' ? 'text-risk-ink' : tone === 'good' ? 'text-teal' : 'text-navy')}>{value}</dd>
+    </div>
+  )
+}
+
+/** One choice from a few, as a row of rounded buttons (native radio buttons underneath). */
+export function Pills<V extends string>({ legend, name, value, onChange, options, fill }: { legend: string; name: string; value: V | null; onChange: (v: V) => void; options: { value: V; label: ReactNode }[]; fill?: boolean }) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className="sr-only">{legend}</legend>
+      <div className={fill ? 'grid auto-cols-fr grid-flow-col gap-1 rounded-full bg-white p-1' : 'flex flex-wrap gap-2'}>
+        {options.map((o) => (
+          <label key={o.value} className={cx('relative flex min-h-11 cursor-pointer items-center justify-center rounded-full px-4 text-center text-sm font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal',
+            o.value === value ? 'bg-navy text-white' : cx('text-ink hover:bg-mint', !fill && 'border border-line bg-white'))}>
+            <input type="radio" name={name} value={o.value} checked={o.value === value} onChange={() => onChange(o.value)} className="absolute inset-0 cursor-pointer opacity-0" />
+            {o.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
 }

@@ -29,6 +29,7 @@ if __name__ == "__main__":
         "DATABASE_URL": url.set(database=NAME).render_as_string(hide_password=False),
         "APP_ENV": "test",
         "LOG_LEVEL": "WARNING",
+        "DB_CONNECT_TIMEOUT_SECONDS": "15",  # three browsers at once can briefly starve a small computer
         "CORS_ORIGINS": sys.argv[2],
     }
 
