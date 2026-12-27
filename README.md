@@ -120,7 +120,7 @@ Backend tests create and drop their own temporary databases.
 | Part | Status |
 |---|---|
 | Backend, all phases | Complete, 195 of 195 tests pass |
-| Frontend phases 0–4: entry screen and the whole Lender Dashboard | Complete, 20 unit tests and 45 browser tests pass |
+| Frontend phases 0–4: entry screen and the whole Lender Dashboard | Complete and merged into `main`, 20 unit tests and 45 browser tests pass |
 | Frontend phases 5–8: worker app and final checks | Not started |
 
 Details: `FRONTEND_DEVELOPMENT_STATUS.md`.

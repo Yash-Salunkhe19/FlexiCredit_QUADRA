@@ -11,13 +11,17 @@ Last updated: 27 December 2026.
 | 5 | Gig Worker app in English, Hindi and Marathi | Not started |
 | 6–8 | Cross-interface checks, accessibility and performance, full demo journey | Not started |
 
+Phases 3 and 4 are merged into `main`: phase 3 in `a6b4f12` (pull request 1), phase 4 in `64ba801` (pull request 2).
+
 ## Latest full run
+
+Run on `main` at `64ba801`, after the phase 4 merge.
 
 | Suite | Result |
 |---|---|
 | Types and production build | Passed |
 | Frontend unit tests | 20 passed |
-| Browser tests | 45 passed, twice in a row: phase 1 (5), phase 2 (5), phase 3 (14), phase 4 (21) |
+| Browser tests | 45 passed: phase 1 (5), phase 2 (5), phase 3 (14), phase 4 (21) |
 | Backend | 195 passed, backend code unchanged |
 
 ## Phase 4
