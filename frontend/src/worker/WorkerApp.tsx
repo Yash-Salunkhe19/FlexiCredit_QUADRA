@@ -10,6 +10,7 @@ import { Home } from './pages/Home'
 import { Insights } from './pages/Insights'
 import { MyIncome } from './pages/MyIncome'
 import { Planner } from './pages/Planner'
+import { Profile } from './pages/Profile'
 import { Readiness } from './pages/Readiness'
 import { Simulator } from './pages/Simulator'
 import { WorkerLayout } from './WorkerLayout'
@@ -36,7 +37,7 @@ function Screens({ id }: { id: string }) {
           <Route path="simulator" element={<Simulator />} />
           <Route path="insights" element={<Insights />} />
           <Route path="income" element={<MyIncome />} />
-          {(['profile'] as const).map((p) => <Route key={p} path={p} element={<h1 className="text-2xl font-semibold">{t.nav[p]}</h1>} />)}
+          <Route path="profile" element={<Profile />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
