@@ -10,6 +10,11 @@ import { CATEGORIES } from '../categories'
 
 const count = (workers: WorkerListItem[], status: string) => workers.filter((w) => w.assessment_status === status).length
 
+function Outcome({ code }: { code: string }) {
+  const o = describe(OUTCOMES, code)
+  return <StatusBadge tone={o.tone}>{o.label}</StatusBadge>
+}
+
 function Recent({ workers }: { workers: WorkerListItem[] }) {
   const { isPending, error, latest } = useLatestAssessments(workers.map((w) => w.id))
   if (isPending) return <LoadingState />
@@ -18,12 +23,12 @@ function Recent({ workers }: { workers: WorkerListItem[] }) {
   if (!rows.length) return <EmptyState title="No assessments yet">Open an applicant and run an assessment.</EmptyState>
   return (
     <DataTable caption="Latest assessment of each applicant" rows={rows} columns={[
-      { header: 'Applicant', cell: ({ w }) => <Link className="font-medium text-navy hover:underline" to={`/lender/applicants/${w.id}`}>{w.name}</Link> },
-      { header: 'Category', cell: ({ w }) => w.category_label },
-      { header: 'Assessed', cell: ({ a }) => <span className="whitespace-nowrap">{formatDate(a.created_at)}</span> },
+      { header: 'Applicant', cell: ({ w, a }) => <><Link className="font-medium text-navy hover:underline" to={`/lender/applicants/${w.id}`}>{w.name}</Link><span className="mt-1 block sm:hidden"><Outcome code={a.outcome} /></span></> },
+      { header: 'Category', wide: true, cell: ({ w }) => w.category_label },
+      { header: 'Assessed', wide: true, cell: ({ a }) => <span className="whitespace-nowrap">{formatDate(a.created_at)}</span> },
       { header: 'Maximum EMI', align: 'right', cell: ({ a }) => formatInr(a.maximum_affordable_emi) },
-      { header: 'Proposed EMI', align: 'right', cell: ({ a }) => formatInr(a.proposed_emi) },
-      { header: 'Outcome', cell: ({ a }) => { const o = describe(OUTCOMES, a.outcome); return <StatusBadge tone={o.tone}>{o.label}</StatusBadge> } },
+      { header: 'Proposed EMI', wide: true, align: 'right', cell: ({ a }) => formatInr(a.proposed_emi) },
+      { header: 'Outcome', wide: true, cell: ({ a }) => <Outcome code={a.outcome} /> },
     ]} />
   )
 }
@@ -38,7 +43,7 @@ export function Overview() {
       <Loaded query={workers}>
         {({ items, total }) => (
           <>
-            <section aria-label="Key figures" className="card grid grid-cols-2 gap-y-6 p-5 md:grid-cols-4 md:divide-x md:divide-line [&>*]:md:px-5 [&>*:first-child]:md:pl-0">
+            <section aria-label="Key figures" className="card grid grid-cols-2 gap-x-4 gap-y-6 p-5 md:gap-x-0 md:grid-cols-4 md:divide-x md:divide-line [&>*]:md:px-5 [&>*:first-child]:md:pl-0">
               <Metric size="lg" label="Synthetic applicants" value={total} testId="total-applicants" />
               <Metric size="lg" label="Assessed" value={items.length - count(items, 'not_assessed')} note={`${count(items, 'not_assessed')} not assessed yet`} />
               <Metric size="lg" label="Conditional or outside capacity" value={count(items, 'conditional') + count(items, 'outside_capacity')} note="Fails at least one test" />

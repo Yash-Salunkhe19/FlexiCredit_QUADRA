@@ -9,9 +9,9 @@ import { describe, OUTCOMES } from '@/lib/status'
 import { CATEGORIES } from '../categories'
 
 type SortKey = 'name' | 'category' | 'history' | 'maximum' | 'status'
-const HEADERS: { key: SortKey; label: string; right?: boolean }[] = [
-  { key: 'name', label: 'Applicant' }, { key: 'category', label: 'Category' }, { key: 'history', label: 'History', right: true },
-  { key: 'maximum', label: 'Maximum EMI', right: true }, { key: 'status', label: 'Assessment' },
+const HEADERS: { key: SortKey; label: string; right?: boolean; wide?: boolean }[] = [
+  { key: 'name', label: 'Applicant' }, { key: 'category', label: 'Category', wide: true }, { key: 'history', label: 'History', right: true, wide: true },
+  { key: 'maximum', label: 'Maximum EMI', right: true }, { key: 'status', label: 'Assessment', wide: true },
 ]
 const select = 'h-11 rounded-xl border border-line bg-white px-3 text-sm'
 
@@ -53,19 +53,19 @@ function ApplicantTable({ workers }: { workers: WorkerListItem[] }) {
         <EmptyState title="No applicants match" action={<Button variant="secondary" onClick={() => setParams({}, { replace: true })}>Clear filters</Button>}>Try another name, category or status.</EmptyState>
       ) : (
         <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label="Applicants">
-          <table className="w-full min-w-[720px] text-sm">
+          <table className="w-full sm:min-w-[720px] text-sm">
             <thead>
               <tr className="border-b border-line text-left">
                 {HEADERS.map((h) => {
                   const active = sort.key === h.key
                   const Icon = active ? (sort.down ? ArrowDown : ArrowUp) : ArrowUpDown
                   return (
-                    <th key={h.key} scope="col" aria-sort={active ? (sort.down ? 'descending' : 'ascending') : 'none'} className={cx('px-4 py-1', h.right && 'text-right')}>
+                    <th key={h.key} scope="col" aria-sort={active ? (sort.down ? 'descending' : 'ascending') : 'none'} className={cx('px-4 py-1', h.right && 'text-right', h.wide && 'hidden sm:table-cell')}>
                       <button type="button" onClick={() => setSort({ key: h.key, down: active && !sort.down })} className="inline-flex min-h-10 items-center gap-1.5 font-medium text-muted hover:text-navy">{h.label}<Icon className="size-3.5" aria-hidden /></button>
                     </th>
                   )
                 })}
-                <th scope="col" className="px-4"><span className="sr-only">Action</span></th>
+                <th scope="col" className="hidden px-4 sm:table-cell"><span className="sr-only">Action</span></th>
               </tr>
             </thead>
             <tbody>
@@ -73,12 +73,12 @@ function ApplicantTable({ workers }: { workers: WorkerListItem[] }) {
                 const o = describe(OUTCOMES, w.assessment_status)
                 return (
                   <tr key={w.id} className="border-b border-line/60 last:border-0 hover:bg-canvas/60">
-                    <td className="px-4 py-3"><span className="font-medium text-navy">{w.name}</span><span className="block text-xs text-muted">{w.id}{w.city && ` · ${w.city}`}</span></td>
-                    <td className="px-4 py-3">{w.category_label}</td>
-                    <td className="num whitespace-nowrap px-4 py-3 text-right">{months.has(w.id) ? `${months.get(w.id)} months` : '…'}</td>
+                    <td className="px-4 py-3"><Link to={`/lender/applicants/${w.id}`} className="font-medium text-navy hover:underline">{w.name}</Link><span className="block text-xs text-muted">{w.id}{w.city && ` · ${w.city}`}</span><span className="block text-xs text-muted sm:hidden">{w.category_label}{months.has(w.id) && ` · ${months.get(w.id)} months`}</span><span className="mt-1.5 block sm:hidden"><StatusBadge tone={o.tone}>{o.label}</StatusBadge></span></td>
+                    <td className="hidden px-4 py-3 sm:table-cell">{w.category_label}</td>
+                    <td className="num hidden whitespace-nowrap px-4 py-3 text-right sm:table-cell">{months.has(w.id) ? `${months.get(w.id)} months` : '…'}</td>
                     <td className="num px-4 py-3 text-right font-medium">{formatInr(latest.get(w.id)?.maximum_affordable_emi)}</td>
-                    <td className="px-4 py-3"><StatusBadge tone={o.tone}>{o.label}</StatusBadge></td>
-                    <td className="px-4 py-3 text-right"><Link to={`/lender/applicants/${w.id}`} aria-label={`View profile of ${w.name}`} className="whitespace-nowrap font-medium text-teal hover:underline">View profile</Link></td>
+                    <td className="hidden px-4 py-3 sm:table-cell"><StatusBadge tone={o.tone}>{o.label}</StatusBadge></td>
+                    <td className="hidden px-4 py-3 text-right sm:table-cell"><Link to={`/lender/applicants/${w.id}`} aria-label={`View profile of ${w.name}`} className="whitespace-nowrap font-medium text-teal hover:underline">View profile</Link></td>
                   </tr>
                 )
               })}

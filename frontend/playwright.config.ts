@@ -6,7 +6,10 @@ export default defineConfig({
   globalSetup: './e2e/check-backend.ts',
   fullyParallel: true,
   workers: 3,
-  timeout: 30_000,
+  timeout: 60_000,
+  // Three pages load at once here and one development backend recalculates every figure, which can take
+  // about 7 seconds. A single page takes under 2 seconds.
+  expect: { timeout: 15_000 },
   reporter: [['list']],
   use: {
     baseURL: 'http://localhost:5173',
