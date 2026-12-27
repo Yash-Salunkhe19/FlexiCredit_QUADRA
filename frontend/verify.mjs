@@ -1,4 +1,5 @@
-// Full regression: types and unit tests side by side, then a build, then every browser test.
+// Full regression: types and unit tests side by side, then a build, then every browser test,
+// and last the tests of a hosted demonstration, which need a backend and a build of their own.
 import { spawn } from 'node:child_process'
 
 const run = (name, args) =>
@@ -22,4 +23,5 @@ const first = await Promise.all([
   run('build', [bin('vite/bin/vite.js'), 'build']),
 ])
 const ok = first.every(Boolean) && (await run('browser tests', [bin('@playwright/test/cli.js'), 'test', ...process.argv.slice(2)]))
+  && (process.argv.length > 2 || (await run('hosted demo tests', [bin('@playwright/test/cli.js'), 'test', '-c', 'playwright.access.config.ts'])))
 process.exit(ok ? 0 : 1)

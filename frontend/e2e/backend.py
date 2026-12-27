@@ -29,7 +29,7 @@ if __name__ == "__main__":
         conn.execute(f'CREATE DATABASE "{NAME}"')
     os.environ |= {
         "DATABASE_URL": url.set(database=NAME).render_as_string(hide_password=False),
-        "APP_ENV": "test",
+        "APP_ENV": os.environ.get("E2E_APP_ENV", "test"),
         "LOG_LEVEL": "WARNING",
         "DB_CONNECT_TIMEOUT_SECONDS": "15",  # three browsers at once can briefly starve a small computer
         "CORS_ORIGINS": sys.argv[2],
