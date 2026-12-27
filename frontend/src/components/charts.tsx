@@ -11,7 +11,7 @@ const tick = { fontSize: 12, fill: 'var(--color-muted)' }
 const plain = { axisLine: false, tickLine: false, tick }
 const REF = { stroke: 'var(--color-muted)', strokeWidth: 1.5, strokeDasharray: '6 4' }
 
-export type Column<R> = { header: string; cell: (row: R) => ReactNode; align?: 'right' }
+export type Column<R> = { header: string; cell: (row: R) => ReactNode; align?: 'right'; /** Left out on phones, where the row must fit. */ wide?: boolean }
 
 export function DataTable<R>({ rows, columns, caption }: { rows: R[]; columns: Column<R>[]; caption: string }) {
   return (
@@ -20,13 +20,13 @@ export function DataTable<R>({ rows, columns, caption }: { rows: R[]; columns: C
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="border-b border-line text-left text-muted">
-            {columns.map((c) => <th key={c.header} scope="col" className={cx('whitespace-nowrap py-2 pr-4 font-medium last:pr-0', c.align && 'text-right')}>{c.header}</th>)}
+            {columns.map((c) => <th key={c.header} scope="col" className={cx('whitespace-nowrap py-2 pr-4 font-medium last:pr-0', c.align && 'text-right', c.wide && 'hidden sm:table-cell')}>{c.header}</th>)}
           </tr>
         </thead>
         <tbody>
           {rows.map((row, i) => (
             <tr key={i} className="border-b border-line/60 last:border-0">
-              {columns.map((c) => <td key={c.header} className={cx('py-2.5 pr-4 last:pr-0', c.align && 'num text-right')}>{c.cell(row)}</td>)}
+              {columns.map((c) => <td key={c.header} className={cx('py-2.5 pr-4 last:pr-0', c.align && 'num whitespace-nowrap text-right', c.wide && 'hidden sm:table-cell')}>{c.cell(row)}</td>)}
             </tr>
           ))}
         </tbody>

@@ -110,7 +110,7 @@ export function Affordability() {
                 )}
                 <Baseline id={id} />
               </div>
-              <div className="min-w-0 space-y-6">
+              <div className="min-w-0 space-y-6 max-xl:order-first">
                 <Card>
                   <div className="space-y-5">
                     <Metric size="lg" label="Maximum affordable EMI" value={formatInr(a.maximum_affordable_emi)} testId="max-emi" note="An estimate, not a guarantee" />
@@ -120,7 +120,7 @@ export function Affordability() {
                     </div>
                     <StatusBadge tone={tone}>{s.label}</StatusBadge>
                     <p className="text-sm leading-relaxed text-muted">{withRupees(a.explanation)}</p>
-                    {short.length > 0 && a.proposed_emi && <Notice tone="caution" title={`Falls short in the ${short.map((x) => x.name).join(' and ')} scenario`}>The proposal does not keep the buffer in every stress scenario.</Notice>}
+                    {short.length > 0 && a.proposed_emi && <Notice tone="caution" title={`Falls short in the ${short.map((x) => x.name).join(' and ')} scenario${short.length > 1 ? 's' : ''}`}>The proposal does not keep the buffer in every stress scenario.</Notice>}
                   </div>
                 </Card>
                 {a.maximum_affordable_emi != null && <CompareEmis id={id} a={a} />}

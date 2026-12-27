@@ -12,21 +12,19 @@ export function TransactionsCard({ id }: { id: string }) {
   const [offset, setOffset] = useState(0)
   const query = useTransactions(id, kind, offset, PAGE)
   return (
-    <Card title="Transactions" subtitle="Each record's origin and how the engine treated it. Descriptions are hidden from lenders."
-      action={
-        <select aria-label="Transaction type" value={kind} onChange={(e) => { setKind(e.target.value); setOffset(0) }} className="h-10 rounded-xl border border-line bg-white px-3 text-sm">
-          <option value="">All types</option>{KINDS.map((k) => <option key={k} value={k}>{humanise(k)}</option>)}
-        </select>
-      }>
+    <Card title="Transactions" subtitle="Each record's origin and how the engine treated it. Descriptions are hidden from lenders.">
+      <select aria-label="Transaction type" value={kind} onChange={(e) => { setKind(e.target.value); setOffset(0) }} className="mb-4 h-10 rounded-xl border border-line bg-white px-3 text-sm">
+        <option value="">All types</option>{KINDS.map((k) => <option key={k} value={k}>{humanise(k)}</option>)}
+      </select>
       <Loaded query={query}>
         {({ items, total }) => total === 0 ? <EmptyState title="No records of this type" /> : (
           <>
             <DataTable caption="Transactions" rows={items} columns={[
-              { header: 'Date', cell: (t) => <span className="whitespace-nowrap">{formatDate(t.txn_date)}</span> },
-              { header: 'Source', cell: (t) => humanise(t.channel) },
-              { header: 'Category', cell: (t) => (t.category ? humanise(t.category) : 'Missing') },
-              { header: 'Treated as', cell: (t) => (t.classification === 'excluded' ? <StatusBadge tone="caution">Excluded</StatusBadge> : humanise(t.classification)) },
-              { header: 'Reason', cell: (t) => humanise(t.reason) },
+              { header: 'Date', cell: (t) => <span className="whitespace-nowrap">{formatDate(t.txn_date)}<span className="block text-xs text-muted sm:hidden">{humanise(t.channel)}</span></span> },
+              { header: 'Source', wide: true, cell: (t) => humanise(t.channel) },
+              { header: 'Category', wide: true, cell: (t) => (t.category ? humanise(t.category) : 'Missing') },
+              { header: 'Treated as', cell: (t) => (t.classification === 'excluded' ? <><StatusBadge tone="caution">Excluded</StatusBadge><span className="mt-1 block text-xs text-muted sm:hidden">{humanise(t.reason)}</span></> : humanise(t.classification)) },
+              { header: 'Reason', wide: true, cell: (t) => humanise(t.reason) },
               { header: 'Amount', align: 'right', cell: (t) => (t.amount == null ? 'Missing' : `${t.direction === 'debit' ? '−' : t.direction === 'credit' ? '+' : ''}${formatInr(t.amount)}`) },
             ]} />
             <div className="mt-4 flex items-center justify-between gap-3 text-sm text-muted">

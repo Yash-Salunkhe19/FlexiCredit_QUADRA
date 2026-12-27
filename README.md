@@ -45,6 +45,7 @@ frontend/
   src/api/        typed API client       src/lib/       formatting and status wording
   src/components/ shared components      src/lender/    Lender Dashboard      src/worker/   Gig Worker app
   e2e/            browser tests          verify.mjs     runs every frontend check
+FRONTEND_DEVELOPMENT_STATUS.md   frontend phases and results
 FRONTEND_HANDOVER.md             detailed handover of 27 December 2026
 backend/README.md                API list, assumptions and limitations
 backend/DEVELOPMENT_STATUS.md    backend phases and results
@@ -119,15 +120,12 @@ Backend tests create and drop their own temporary databases.
 | Part | Status |
 |---|---|
 | Backend, all phases | Complete, 195 of 195 tests pass |
-| Frontend phases 0–2: setup, entry screen, lender layout, Overview, Applicants | Complete, 18 unit tests and 10 browser tests pass |
-| Frontend phase 3: Profile, Income Intelligence, Affordability, Explainability | **Draft, on hold, with known test failures** |
+| Frontend phases 0–3: entry screen, lender layout, Overview, Applicants, Profile, Income Intelligence, Affordability, Explainability | Complete, 18 unit tests and 23 browser tests pass |
 | Frontend phases 4–8: Stress Testing, Digital Twin, Fairness Lab, worker app and final checks | Not started |
 
-**The full browser suite does not pass.** In the last run 16 of 18 tests passed. Both failures are in the phase 3 draft: the
-Explainability test fails every time, and the profile test failed under load but passed on its own. Section 7 of
-`FRONTEND_HANDOVER.md` has the details.
+Details: `FRONTEND_DEVELOPMENT_STATUS.md`.
 
-`FRONTEND_HANDOVER.md` describes the project before it moved here, so its folder location and "not a Git repository" notes are historical.
+`FRONTEND_HANDOVER.md` describes the project before it moved here and before phase 3 was finished, so its location, Git and test notes are historical.
 
 ## Known limitations
 

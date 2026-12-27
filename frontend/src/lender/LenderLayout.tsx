@@ -99,9 +99,9 @@ export function LenderLayout() {
   )
 
   return (
-    <div className="min-h-dvh lg:pl-64">
+    <div className="min-h-dvh lg:pl-68">
       <a href="#main" className="sr-only z-50 rounded-lg bg-navy px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
-      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-line bg-white lg:block">{sidebar()}</aside>
+      <aside className="fixed inset-y-0 left-0 hidden w-68 border-r border-line bg-white lg:block">{sidebar()}</aside>
       {menu && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu" onKeyDown={(e) => e.key === 'Escape' && setMenu(false)}>
           <button type="button" aria-label="Close menu overlay" tabIndex={-1} className="absolute inset-0 bg-navy/40" onClick={() => setMenu(false)} />

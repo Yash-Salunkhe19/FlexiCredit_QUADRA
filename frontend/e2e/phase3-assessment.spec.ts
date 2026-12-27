@@ -24,7 +24,7 @@ test('Ravi matches the acceptance figures', async ({ page }) => {
   await expect(page.getByTestId('max-emi')).toHaveText('₹4,500')
   await expect(page.getByTestId('proposed-emi')).toHaveText('₹3,800')
   await expect(page.getByTestId('headroom')).toHaveText('₹700')
-  await expect(page.getByText('Falls short in the lean and severe scenario')).toBeVisible()
+  await expect(page.getByText('Falls short in the lean and severe scenarios')).toBeVisible()
 })
 
 test('transactions can be filtered and paged', async ({ page }) => {
@@ -79,8 +79,9 @@ test('unaffordable and incomplete profiles are worded carefully', async ({ page 
 test('explainability report, language and history', async ({ page }) => {
   const w = watch(page)
   await page.goto('/lender/explainability/fatima')
-  await expect(page.getByLabel('Report', { exact: true })).toBeVisible()
-  const options = page.getByLabel('Report', { exact: true }).locator('option')
+  const report = page.getByRole('combobox', { name: 'Report', exact: true })
+  await expect(report).toBeVisible()
+  const options = report.locator('option')
   const before = await options.count()
   await page.getByRole('button', { name: 'Run new assessment' }).click()
   await expect(options).toHaveCount(Math.min(before + 1, 20))
@@ -99,4 +100,49 @@ test('sections ask for an applicant when none is selected', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'Income Intelligence' })).toBeVisible()
   await page.getByRole('navigation').getByRole('link', { name: 'Affordability Assessment' }).click()
   await expect(page).toHaveURL(/affordability\/ravi/)
+})
+
+test('the profile does not wait for the worker record before loading figures', async ({ page }) => {
+  let release = () => {}
+  const held = new Promise<void>((resolve) => { release = resolve })
+  await page.route('**/api/v1/workers/ravi', async (r) => { await held; await r.continue() })
+  await page.goto('/lender/applicants/ravi')
+  await expect(page.getByTestId('max-emi')).toHaveText('₹4,500')
+  release()
+  await expect(page.getByRole('heading', { level: 1, name: 'Ravi' })).toBeVisible()
+})
+
+for (const width of [360, 768, 1366]) {
+  test(`assessment screens fit ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    const w = watch(page)
+    const screens = [
+      ['/lender/applicants/ravi', page.getByTestId('resilience')],
+      ['/lender/income/ravi', page.getByText('12 monthly net earnings were sorted')],
+      ['/lender/affordability/ravi', page.getByTestId('headroom')],
+      ['/lender/explainability/ravi', page.getByRole('combobox', { name: 'Report', exact: true })],
+    ] as const
+    for (const [path, ready] of screens) {
+      await page.goto(path)
+      await expect(ready, path).toBeVisible()
+      await page.waitForLoadState('networkidle')
+      await w.clean()
+    }
+  })
+}
+
+test('a phone shows the maximum EMI and outcome without scrolling tables', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  const tables = [['/lender', 'Latest assessment of each applicant'], ['/lender/applicants', 'Applicants'], ['/lender/applicants/ravi', 'Transactions']] as const
+  for (const [path, name] of tables) {
+    await page.goto(path)
+    const table = page.getByRole('region', { name, exact: true })
+    await expect(table).toBeVisible()
+    if (path !== '/lender/applicants/ravi') {
+      const row = table.getByRole('row', { name: /Ravi/ })
+      await expect(row.getByText('₹4,500')).toBeVisible()
+      await expect(row.getByText('Conditional').filter({ visible: true })).toHaveCount(1)
+    }
+    expect(await table.evaluate((e) => e.scrollWidth - e.clientWidth), `${name} scrolls sideways`).toBe(0)
+  }
 })
