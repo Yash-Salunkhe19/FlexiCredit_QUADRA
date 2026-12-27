@@ -28,13 +28,13 @@ export function AmountField({ label, value, onChange, error, hint, list }: Field
 }
 
 /** A slider with a number box beside it, so a value can be dragged or typed. */
-export function SliderField({ label, value, onChange, error, hint, max, step = 1, unit }: Field & { max: number; step?: number; unit: string }) {
+export function SliderField({ label, value, onChange, error, hint, max, step = 1, unit, sliderWord = 'slider' }: Field & { max: number; step?: number; unit: string; sliderWord?: string }) {
   const id = useId()
   const at = Number(value)
   return (
     <Wrap id={id} label={label} error={error} hint={hint}>
       <div className="flex items-center gap-3">
-        <input type="range" aria-label={`${label} slider`} min={0} max={max} step={step} value={Number.isFinite(at) ? at : 0} onChange={(e) => onChange(e.target.value)} className="h-10 min-w-0 flex-1" />
+        <input type="range" aria-label={`${label} ${sliderWord}`} min={0} max={max} step={step} value={Number.isFinite(at) ? at : 0} onChange={(e) => onChange(e.target.value)} className="h-10 min-w-0 flex-1" />
         <span className="flex w-24 shrink-0 items-center gap-1.5 text-sm text-muted">
           <input id={id} inputMode="numeric" autoComplete="off" value={value} onChange={(e) => onChange(e.target.value.trim())}
             aria-invalid={!!error} aria-describedby={error || hint ? `${id}-hint` : undefined} className={cx(input, 'border-line px-2 text-right text-ink')} />

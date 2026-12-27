@@ -1,12 +1,12 @@
 import type { UseQueryResult } from '@tanstack/react-query'
-import { ArrowLeft, Check, ChevronRight, CircleAlert, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, ChevronRight, CircleAlert, Info, TriangleAlert } from 'lucide-react'
 import { createContext, type ReactNode, useContext } from 'react'
 import { Link } from 'react-router'
 import { ApiError, toApiError } from '@/api/client'
 import { useAssessments, useExplanation } from '@/api/hooks'
 import type { Alert, Worker } from '@/api/types'
 import { cx, ErrorState, LoadingState } from '@/components/ui'
-import { formatDate, humanise } from '@/lib/format'
+import { formatDate, humanise, withRupees } from '@/lib/format'
 import { useI18n } from './i18n'
 
 export const WorkerContext = createContext<Worker | null>(null)
@@ -93,7 +93,7 @@ export function Go({ to, children, quiet }: { to: string; children: ReactNode; q
  * Shows nothing when the worker has not been assessed yet.
  */
 export function Explained({ codes, title, caution }: { codes: string[]; title: string; caution?: boolean }) {
-  const Icon = caution ? TriangleAlert : Check
+  const Icon = caution ? TriangleAlert : Info
   const me = useMe()
   const { t, language, locale } = useI18n()
   const latest = useAssessments(me.id).data?.items[0]
@@ -133,5 +133,16 @@ export function Pills<V extends string>({ legend, name, value, onChange, options
         ))}
       </div>
     </fieldset>
+  )
+}
+
+/** The engine's own sentence. The backend writes these in English only, so other languages are told so plainly. */
+export function EngineNote({ text }: { text: string }) {
+  const { t, language } = useI18n()
+  return (
+    <div className="rounded-2xl bg-canvas p-4 text-sm">
+      <p className="font-medium text-muted">{t.sim.engineNote}{language !== 'en' && ` · ${t.common.englishOnly}`}</p>
+      <p lang="en" className="mt-1 leading-relaxed">{withRupees(text)}</p>
+    </div>
   )
 }

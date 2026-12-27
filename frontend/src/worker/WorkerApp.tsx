@@ -9,6 +9,7 @@ import { Failed, WorkerContext } from './parts'
 import { Home } from './pages/Home'
 import { MyIncome } from './pages/MyIncome'
 import { Readiness } from './pages/Readiness'
+import { Simulator } from './pages/Simulator'
 import { WorkerLayout } from './WorkerLayout'
 
 function NotFound() {
@@ -29,8 +30,9 @@ function Screens({ id }: { id: string }) {
         <Route element={<WorkerLayout />}>
           <Route index element={<Home />} />
           <Route path="readiness" element={<Readiness />} />
+          <Route path="simulator" element={<Simulator />} />
           <Route path="income" element={<MyIncome />} />
-          {(['simulator', 'insights', 'profile'] as const).map((p) => <Route key={p} path={p} element={<h1 className="text-2xl font-semibold">{t.nav[p]}</h1>} />)}
+          {(['insights', 'profile'] as const).map((p) => <Route key={p} path={p} element={<h1 className="text-2xl font-semibold">{t.nav[p]}</h1>} />)}
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
