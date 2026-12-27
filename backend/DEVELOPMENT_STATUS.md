@@ -18,8 +18,9 @@ Last updated: 27 December 2026. All planned backend phases are complete.
 | 8E Resilience | Documented 0-100 indicator | 8 | Yes |
 | 8F Languages | English, Hindi, Marathi | 12 | Yes |
 | Demo data | Command to prepare or reset the synthetic profiles | 8 | Yes |
+| Demo access | Shared passcode and stricter settings for a hosted demonstration | 32 | Yes |
 
-**Latest full run:** 203 passed, 0 failed, 0 skipped. Coverage was 99% (branches included) when the 195 tests of phases 1 to 8 were last measured.
+**Latest full run:** 235 passed, 0 failed, 0 skipped. Coverage was 99% (branches included) when the 195 tests of phases 1 to 8 were last measured.
 Environment: Python 3.13, PostgreSQL 19, Windows 11.
 
 Also checked on a running server: migrations up, down and up again; seeding twice; Ravi's figures over HTTP.
