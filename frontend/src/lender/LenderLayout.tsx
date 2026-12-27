@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from 'reac
 import { useAlerts, useWorker } from '@/api/hooks'
 import { AlertList } from '@/components/AlertList'
 import { BrandLogo, cx, Loaded } from '@/components/ui'
+import { usePage } from '@/lib/page'
 import { session } from '@/lib/session'
 import { NAV } from './nav'
 
@@ -31,7 +32,9 @@ function Notifications({ applicantId }: { applicantId: string | null }) {
   useEffect(() => {
     if (!open) return
     const away = (e: Event) => {
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !box.current?.contains(e.target as Node)) setOpen(false)
+      if (e instanceof KeyboardEvent ? e.key !== 'Escape' : box.current?.contains(e.target as Node)) return
+      setOpen(false)
+      if (e instanceof KeyboardEvent) box.current?.querySelector('button')?.focus()
     }
     document.addEventListener('keydown', away)
     document.addEventListener('pointerdown', away)
@@ -75,11 +78,12 @@ export function LenderLayout() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const [menu, setMenu] = useState(false)
   const [term, setTerm] = useState('')
   const main = useRef<HTMLElement>(null)
+  const menu = useRef<HTMLDialogElement>(null)
+  const section = pathname.split('/')[2] ?? ''
+  usePage(NAV.find((n) => n.section === section)?.label ?? 'Page not found', section, main)
   useEffect(() => { if (id) session.setApplicantId(id) }, [id])
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   const applicantId = id ?? session.applicantId()
 
   function search(e: FormEvent) {
@@ -103,14 +107,11 @@ export function LenderLayout() {
     <div className="min-h-dvh lg:pl-68">
       <a href="#main" className="sr-only z-50 rounded-lg bg-navy px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
       <aside className="fixed inset-y-0 left-0 hidden w-68 border-r border-line bg-white lg:block">{sidebar()}</aside>
-      {menu && (
-        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu" onKeyDown={(e) => e.key === 'Escape' && setMenu(false)}>
-          <button type="button" aria-label="Close menu overlay" tabIndex={-1} className="absolute inset-0 bg-navy/40" onClick={() => setMenu(false)} />
-          <div className="relative h-full w-72 max-w-[85vw] bg-white">{sidebar(() => setMenu(false))}</div>
-        </div>
-      )}
+      {/* A native modal: the browser keeps focus inside, closes on Escape and returns focus to the menu button. */}
+      <dialog ref={menu} aria-label="Menu" onClick={(e) => e.target === e.currentTarget && menu.current?.close()}
+        className="m-0 h-dvh max-h-none w-72 max-w-[85vw] bg-white backdrop:bg-navy/40 lg:hidden">{sidebar(() => menu.current?.close())}</dialog>
       <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-white px-4 sm:px-6">
-        <button type="button" className="grid size-10 place-items-center rounded-xl text-navy hover:bg-canvas lg:hidden" aria-label="Open menu" onClick={() => setMenu(true)}><Menu className="size-5" aria-hidden /></button>
+        <button type="button" className="grid size-10 place-items-center rounded-xl text-navy hover:bg-canvas lg:hidden" aria-label="Open menu" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}><Menu className="size-5" aria-hidden /></button>
         <form role="search" onSubmit={search} className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-3 size-4 text-slate" aria-hidden />
           <input type="search" aria-label="Search applicants" placeholder="Search applicants" value={term} onChange={(e) => setTerm(e.target.value)} className="h-10 w-full rounded-xl bg-canvas pl-9 pr-3 text-sm placeholder:text-muted" />
@@ -121,7 +122,7 @@ export function LenderLayout() {
           <Link to="/" aria-label="Switch view" title="Switch view" className="grid size-10 place-items-center rounded-xl text-muted hover:bg-canvas hover:text-navy"><LogOut className="size-5" aria-hidden /></Link>
         </div>
       </header>
-      <main id="main" ref={main} className="mx-auto max-w-[1360px] space-y-6 p-4 sm:p-6"><Outlet /></main>
+      <main id="main" ref={main} tabIndex={-1} className="mx-auto outline-none max-w-[1360px] space-y-6 p-4 sm:p-6"><Outlet /></main>
     </div>
   )
 }

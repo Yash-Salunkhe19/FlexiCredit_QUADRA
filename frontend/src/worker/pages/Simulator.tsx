@@ -161,7 +161,7 @@ export function Simulator() {
             {query.isPending ? <LoadingState label={t.sim.running} /> : query.isError ? <Panel><Failed error={query.error} onRetry={() => query.refetch()} /></Panel>
               : !changed ? <Panel><p className="py-6 text-center text-muted">{t.sim.start}</p></Panel>
               : now && then && (
-                <div className={cx('space-y-5 transition-opacity', busy && 'opacity-50')}>
+                <div className={cx('space-y-5 transition-opacity', busy && 'opacity-50')} aria-busy={busy}>
                   <Effect now={now} then={then} lasting={applied.duration === 'lasting'} engine={query.data.explanation} />
                   <Compared now={now} then={then} />
                 </div>

@@ -38,7 +38,7 @@ export function createClient(session: DemoSession, http: AxiosInstance = axios.c
   const headers: Record<string, string> = { 'X-Demo-Role': session.role }
   if (session.role === 'worker') headers['X-Demo-Worker-Id'] = session.workerId
 
-  async function call<T>(method: 'get' | 'post', path: string, options: { params?: object; data?: object }) {
+  async function call<T>(method: 'get' | 'post', path: string, options: { params?: object; data?: object; signal?: AbortSignal }) {
     try {
       const reply = await http.request({
         baseURL: `${API_BASE_URL}/api/v1`, url: path, method, headers, timeout: 20_000, ...options,
@@ -51,8 +51,8 @@ export function createClient(session: DemoSession, http: AxiosInstance = axios.c
   }
   return {
     session,
-    get: <T>(path: string, params?: object) => call<T>('get', path, { params }),
-    post: <T>(path: string, data: object) => call<T>('post', path, { data }),
+    get: <T>(path: string, params?: object, signal?: AbortSignal) => call<T>('get', path, { params, signal }),
+    post: <T>(path: string, data: object, signal?: AbortSignal) => call<T>('post', path, { data, signal }),
   }
 }
 

@@ -10,20 +10,50 @@ Last updated: 27 December 2026.
 | 4 | Stress Testing, Digital Twin, Repayment Planner, Fairness Lab | Complete |
 | 5 | Gig Worker app in English, Hindi and Marathi | Complete |
 | 6 | Both interfaces agree; states, errors and role boundaries | Complete on `feat/phase-6-8-final-validation` |
-| 7–8 | Accessibility, screen sizes and performance; demo and deployment readiness | Not started |
+| 7 | Accessibility, screen sizes, performance, visual review | Complete on `feat/phase-6-8-final-validation` |
+| 8 | Demo and deployment readiness | Not started |
 
 Merged into `main`: phase 3 in `a6b4f12` (pull request 1), phase 4 in `64ba801` (pull request 2), phase 5 in `89b3d98` (pull request 3).
 
 ## Latest full run
 
-Run on `feat/phase-6-8-final-validation` with all of phase 6 in place.
+Run on `feat/phase-6-8-final-validation` with all of phase 7 in place.
 
 | Suite | Result |
 |---|---|
 | Types and production build | Passed |
 | Frontend unit tests | 22 passed |
-| Browser tests | 119 passed: phases 1–4 (45), phase 5 (50), phase 6 (24) |
+| Browser tests | 135 passed: phases 1–4 (45), phase 5 (50), phase 6 (24), phase 7 (16) |
 | Backend | 195 passed, backend code unchanged |
+
+## Phase 7
+
+**Accessibility.** axe (WCAG 2.2 A and AA rules and best practices) finds no problems on the entry screen, 12 lender screens and all 7
+worker screens in 3 languages, at 375 and 1366 px, nor in the open menu, alerts and a form error. Automated rules find only
+some problems, so the keyboard was tested as well. Fixed:
+- Pages all had the same title, and focus was lost after following a link. Each page now has a title, and focus moves to its content.
+- In the phone menu, the keyboard could reach the page behind it. It is now a native modal that returns focus when closed.
+- Escape now returns focus from the alerts to the bell. Sliders announce their unit.
+- One label on the worker's Home had slightly too little contrast, and the entry screen's notice was outside every landmark.
+
+**Screen sizes.** All 12 entry and lender screens are now tested at 360, 375, 390, 768, 1366 and 1440 px, as the worker screens already
+were. Fixed: the Applicants table scrolled sideways at 768 px, and the report's stress table did at 360 px.
+
+**Performance**, measured on the development laptop with the production build (median of 5 to 7 runs):
+
+| Action | Time |
+|---|---|
+| Entry screen | 0.4 s |
+| Any lender or worker screen, first load with an empty cache | 1.1 to 1.3 s |
+| Opening the Worker App from the entry screen | 0.6 s, was 1.0 s |
+| Opening the Lender Dashboard from the entry screen | 0.3 s, was 0.4 s |
+| Switching applicant on Affordability | 0.3 s |
+
+- The entry screen now fetches both apps in the background, and requests that are no longer needed are cancelled.
+- No screen asks for the same data twice (tested). The backend was not changed.
+- Straight after a full test run, a few loads took 7 to 24 seconds. The backend log then shows even a request that does no work taking 17
+  seconds, which points to the whole computer being short of memory. In 150 later loads the slowest took 1.6 seconds. Let the
+  laptop settle for a few minutes between running the tests and giving a demo.
 
 ## Phase 6
 
@@ -129,9 +159,9 @@ about 7 seconds, because the backend recalculates every figure for each request.
 - The Digital Twin simulates decreases only, because the backend has no income-increase input.
 - Calculation explanations from the backend are in English only.
 - The synthetic worker Fatima has extra saved assessments in the demo database from browser runs before phase 5.
-- Automated accessibility checks (axe) are planned for phase 7.
+- Accessibility was checked with axe and the keyboard, not with a real screen reader or by people with disabilities.
 - Hindi and Marathi text has not been reviewed by fluent speakers.
 
 ## Next
 
-Phase 7: accessibility, screen sizes, performance and visual review.
+Phase 8: the full Ravi journey, demo and deployment guides, and the final checks.

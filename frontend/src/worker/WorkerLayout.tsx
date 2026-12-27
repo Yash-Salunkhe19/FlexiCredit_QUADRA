@@ -1,9 +1,10 @@
 import { Bell, ChartNoAxesColumn, House, Lightbulb, SlidersHorizontal, UserRound } from 'lucide-react'
-import { useEffect } from 'react'
+import { useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useAlerts } from '@/api/hooks'
 import type { Language } from '@/api/types'
 import { BrandLogo, cx } from '@/components/ui'
+import { usePage } from '@/lib/page'
 import { LANGUAGES, useI18n } from './i18n'
 import { useMe } from './parts'
 
@@ -41,12 +42,15 @@ function Header() {
 export function WorkerLayout() {
   const { t } = useI18n()
   const { pathname } = useLocation()
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  const main = useRef<HTMLElement>(null)
+  const titles: Record<string, string> = { '': t.nav.home, income: t.income.title, readiness: t.readiness.title, planner: t.plan.title, simulator: t.sim.title, insights: t.insights.title, profile: t.profile.title }
+  const section = pathname.split('/')[2] ?? ''
+  usePage(titles[section] ?? t.common.pageNotFound, section, main)
   return (
     <div className="min-h-dvh pb-28">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2">{t.common.skip}</a>
       <Header />
-      <main id="main" className="mx-auto w-full max-w-5xl space-y-5 px-4 pt-5 sm:px-6"><Outlet /></main>
+      <main id="main" ref={main} tabIndex={-1} className="mx-auto outline-none w-full max-w-5xl space-y-5 px-4 pt-5 sm:px-6"><Outlet /></main>
       <nav aria-label={t.common.menu} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:inset-x-auto md:bottom-5 md:left-1/2 md:w-[34rem] md:-translate-x-1/2 md:rounded-3xl md:border md:pb-0 md:shadow-lg">
         <ul className="grid grid-cols-5 px-1 md:px-3">
           {NAV.map((n) => {

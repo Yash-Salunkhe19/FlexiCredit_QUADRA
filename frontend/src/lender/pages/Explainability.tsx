@@ -24,6 +24,11 @@ function Panel({ title, summary, open, children }: { title: string; summary: Rea
   )
 }
 
+function ScenarioBadge({ status }: { status: string }) {
+  const d = describe(SCENARIO, status)
+  return <StatusBadge tone={d.tone}>{d.label}</StatusBadge>
+}
+
 function Report({ a, e }: { a: Assessment; e: Explanation }) {
   const { income, quality, affordability, stress } = a.result
   const o = describe(OUTCOMES, a.outcome)
@@ -45,7 +50,7 @@ function Report({ a, e }: { a: Assessment; e: Explanation }) {
         </Panel>
         <Panel title="Proposed EMI and headroom" summary={formatInr(affordability.repayment_headroom)}><p>{withRupees(affordability.explanation)}</p></Panel>
         <Panel title="Stress-test findings" summary={stress.scenarios.length ? `${stress.scenarios.filter((s) => s.shortfall_cause !== 'none').length} of ${stress.scenarios.length} fall short` : 'Not run'}>
-          {stress.scenarios.length > 0 && <DataTable caption="Stress scenarios" rows={stress.scenarios} columns={[{ header: 'Scenario', cell: (s) => humanise(s.name) }, { header: 'Income', align: 'right', cell: (s) => formatInr(s.monthly_income) }, { header: 'Cash above buffer', align: 'right', cell: (s) => formatInr(s.cash_above_buffer, { sign: true }) }, { header: 'Result', cell: (s) => { const d = describe(SCENARIO, s.status); return <StatusBadge tone={d.tone}>{d.label}</StatusBadge> } }]} />}
+          {stress.scenarios.length > 0 && <DataTable caption="Stress scenarios" rows={stress.scenarios} columns={[{ header: 'Scenario', cell: (s) => <>{humanise(s.name)}<span className="num block text-xs text-muted sm:hidden">Income {formatInr(s.monthly_income)}</span><span className="mt-1.5 block sm:hidden"><ScenarioBadge status={s.status} /></span></> }, { header: 'Income', align: 'right', wide: true, cell: (s) => formatInr(s.monthly_income) }, { header: 'Cash above buffer', align: 'right', cell: (s) => formatInr(s.cash_above_buffer, { sign: true }) }, { header: 'Result', wide: true, cell: (s) => <ScenarioBadge status={s.status} /> }]} />}
           <p className="mt-4 text-muted">{stress.explanation}</p>
         </Panel>
         <Panel title="Everything in plain language" summary={`${e.explanation.length} points`}><MessageList items={e.explanation} /></Panel>

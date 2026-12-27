@@ -124,8 +124,8 @@ temporary databases, and browser tests start their own backend (port 8011) and a
 | Backend, all phases | Complete, 195 of 195 tests pass |
 | Frontend phases 0–4: entry screen and the whole Lender Dashboard | Complete and merged into `main` |
 | Frontend phase 5: Gig Worker app in English, Hindi and Marathi | Complete and merged into `main` |
-| Frontend phase 6: both interfaces show the same results | Complete on `feat/phase-6-8-final-validation`. 22 unit tests and 119 browser tests pass |
-| Frontend phases 7–8: accessibility, performance and demo readiness | Not started |
+| Frontend phases 6–7: both interfaces agree, accessibility, screen sizes, performance | Complete on `feat/phase-6-8-final-validation`. 22 unit tests and 135 browser tests pass |
+| Frontend phase 8: demo readiness | Not started |
 
 Details: `FRONTEND_DEVELOPMENT_STATUS.md`.
 
