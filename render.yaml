@@ -1,0 +1,29 @@
+# Render Blueprint for the hosted demonstration. Nothing here creates a paid resource: the only service is on the free plan.
+# Values marked "sync: false" are secrets or addresses that are typed into Render's dashboard and never kept in Git.
+services:
+  - type: web
+    name: flexicredit-api
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt -c constraints.txt
+    startCommand: alembic upgrade head && uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT --proxy-headers
+    healthCheckPath: /api/v1/health # does not use the database, so it lets Neon sleep
+    autoDeployTrigger: "off" # deploy by hand, so a push cannot restart the service during a demonstration
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: APP_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: DB_CONNECT_TIMEOUT_SECONDS
+        value: 10
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: DEMO_ACCESS_TOKEN
+        sync: false

@@ -26,6 +26,14 @@ Run on `feat/phase-6-8-final-validation` with all of phase 8 in place. The merge
 | Browser tests | 137 passed: phases 1–4 (45), phase 5 (50), phase 6 (24), phase 7 (16), phase 8 (2) |
 | Backend | 203 passed: the 195 existing tests and 8 for the new demo data command |
 
+## Hosting preparation
+
+Branch `feat/vercel-deployment-preparation`, 27 December 2026. **Not deployed.** A demo-access screen asks for the shared passcode when `VITE_DEMO_ACCESS_GATE=true` or
+when the backend refuses a request. The passcode is kept for the browser tab only, and "Leave demo" removes it. Without these settings, nothing changes locally.
+
+All 137 browser tests and 22 unit tests above still pass, plus 4 unit tests and 7 browser tests against a backend in production mode (`npm run e2e:access`, part of
+`npm run verify`). See `DEPLOYMENT_GUIDE.md`.
+
 ## Phase 8
 
 - **Full journey.** One browser test follows the demonstration from the entry screen through the Worker App, three languages and the

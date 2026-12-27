@@ -71,7 +71,8 @@ frontend/
   src/components/ shared components      src/lender/    Lender Dashboard      src/worker/   Gig Worker app
   e2e/            browser tests          verify.mjs     runs every frontend check
 DEMO_GUIDE.md                    how to present the project, with expected results
-DEPLOYMENT_GUIDE.md              settings, steps and what is missing for real use
+DEPLOYMENT_GUIDE.md              free hosting on Vercel, Render and Neon, and what is missing for real use
+render.yaml, frontend/vercel.json   hosting settings, without secrets
 FRONTEND_DEVELOPMENT_STATUS.md   frontend phases and results
 FRONTEND_HANDOVER.md             detailed handover of 27 December 2026
 backend/README.md                API list, assumptions and limitations
@@ -139,8 +140,10 @@ Open http://localhost:5173. Keep port 5173, which the backend accepts by default
 | | `TEST_DATABASE_URL` | A server where tests may create and drop their own databases |
 | | `CORS_ORIGINS` | Frontend addresses the browser may call from |
 | | `APP_ENV`, `LOG_LEVEL`, `DB_CONNECT_TIMEOUT_SECONDS` | See `backend/README.md` |
+| | `DEMO_ACCESS_TOKEN` | Shared demo passcode. Required when `APP_ENV=production`, otherwise leave it empty |
 | `frontend/.env`, optional | `VITE_API_BASE_URL` | Backend address, `http://127.0.0.1:8000` if not set |
 | | `VITE_DEMO_WORKER_ID` | Profile offered first, `ravi` if not set |
+| | `VITE_DEMO_ACCESS_GATE` | `true` on a hosted site: ask for the demo passcode first. Never the passcode itself |
 
 ## Demo
 
@@ -162,7 +165,7 @@ Migrating and seeding recreates the synthetic data, so a backup is only needed f
 | What | Where | Command |
 |---|---|---|
 | Backend, needs `TEST_DATABASE_URL` | `backend` | `python scripts/run_tests.py` |
-| Types, unit tests, build and browser tests, needs `TEST_DATABASE_URL` and Microsoft Edge | `frontend` | `npm run verify` |
+| Types, unit tests, build, browser and hosted-demo tests, needs `TEST_DATABASE_URL` and Microsoft Edge | `frontend` | `npm run verify` |
 
 `TEST_DATABASE_URL` is read from the environment or `backend/.env`. No test touches the demo database: backend tests create and drop
 temporary databases, and browser tests start their own backend (port 8011) and app (port 5183) on a database called
@@ -172,10 +175,11 @@ temporary databases, and browser tests start their own backend (port 8011) and a
 
 | Part | Status |
 |---|---|
-| Backend, all phases | Complete, 203 of 203 tests pass |
+| Backend, all phases | Complete, 235 of 235 tests pass |
 | Frontend phases 0–4: entry screen and the whole Lender Dashboard | Complete and merged into `main` |
 | Frontend phase 5: Gig Worker app in English, Hindi and Marathi | Complete and merged into `main` |
 | Frontend phases 6–8: both interfaces agree, accessibility, screen sizes, performance, demo readiness | Complete and merged into `main`. 22 unit tests and 137 browser tests pass |
+| Free hosting: Vercel, Render and Neon | Prepared and tested locally, **not deployed**. Adds the demo passcode, with 32 backend, 4 unit and 7 browser tests |
 
 Details: `FRONTEND_DEVELOPMENT_STATUS.md`.
 
@@ -183,7 +187,7 @@ Details: `FRONTEND_DEVELOPMENT_STATUS.md`.
 
 ## Known limitations
 
-- No real authentication. The role headers only select a demo view, so do not load personal data.
+- No real authentication. The role headers only select a demo view, and the hosted demo's passcode is shared by everyone, so do not load personal data.
 - No live bank, Account Aggregator or credit bureau connection. All feeds are simulated.
 - P25 describes past earnings and does not predict income. Resilience weights and alert limits are not calibrated.
 - The fairness check covers only the worker-category label and does not certify the system as unbiased.

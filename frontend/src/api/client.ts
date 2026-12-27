@@ -1,4 +1,5 @@
 import axios, { type AxiosInstance } from 'axios'
+import { access, GATED } from '@/lib/access'
 
 /**
  * Demo access as documented by the backend. These headers only choose which view the
@@ -22,6 +23,9 @@ export class ApiError extends Error {
 
 export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000'
 
+// Free hosting needs about a minute to wake up. On a developer's computer a silent backend should be reported sooner.
+const TIMEOUT = GATED ? 90_000 : 20_000
+
 export function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error
   if (axios.isAxiosError(error)) {
@@ -39,14 +43,17 @@ export function createClient(session: DemoSession, http: AxiosInstance = axios.c
   if (session.role === 'worker') headers['X-Demo-Worker-Id'] = session.workerId
 
   async function call<T>(method: 'get' | 'post', path: string, options: { params?: object; data?: object; signal?: AbortSignal }) {
+    const passcode = access.passcode()
     try {
       const reply = await http.request({
-        baseURL: `${API_BASE_URL}/api/v1`, url: path, method, headers, timeout: 20_000, ...options,
+        baseURL: `${API_BASE_URL}/api/v1`, url: path, method, headers: passcode ? { ...headers, Authorization: `Bearer ${passcode}` } : headers, timeout: TIMEOUT, ...options,
       })
       if (reply.data?.success !== true) throw new ApiError('The server gave an unexpected reply.', 'bad_reply', reply.status)
       return reply.data.data as T
     } catch (error) {
-      throw toApiError(error)
+      const problem = toApiError(error)
+      if (problem.code === 'access_denied') access.refuse(passcode)
+      throw problem
     }
   }
   return {
@@ -57,3 +64,18 @@ export function createClient(session: DemoSession, http: AxiosInstance = axios.c
 }
 
 export type ApiClient = ReturnType<typeof createClient>
+
+/** Asks for nothing but a sign of life, which also starts a sleeping host. */
+export const wake = (http: AxiosInstance = axios.create()) => http.get(`${API_BASE_URL}/api/v1/health`, { timeout: TIMEOUT })
+
+/** Resolves only when the backend accepts the passcode and its database answers. */
+export async function checkPasscode(code: string, http: AxiosInstance = axios.create()) {
+  // Anything else cannot be sent in a header, so it cannot be right either.
+  if (!/^[!-~]+$/.test(code)) throw new ApiError('The passcode is not correct.', 'access_denied', 401)
+  try {
+    const reply = await http.get(`${API_BASE_URL}/api/v1/health/database`, { headers: { Authorization: `Bearer ${code}` }, timeout: TIMEOUT })
+    if (reply.data?.success !== true) throw new ApiError('The server gave an unexpected reply.', 'bad_reply', reply.status)
+  } catch (error) {
+    throw toApiError(error)
+  }
+}

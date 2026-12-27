@@ -42,7 +42,8 @@ Create a database named `flexicredit` (pgAdmin, or `createdb`), then edit `.env`
 | `TEST_DATABASE_URL` | Any database on a server where the user may create databases. Tests create and drop their own |
 | `APP_ENV`, `LOG_LEVEL` | `development`/`test`/`production`; `DEBUG`..`ERROR` |
 | `DB_CONNECT_TIMEOUT_SECONDS` | Default 3 |
-| `CORS_ORIGINS` | Comma-separated frontend addresses |
+| `CORS_ORIGINS` | Comma-separated frontend addresses. In production: exact https addresses only |
+| `DEMO_ACCESS_TOKEN` | Shared demo passcode, sent as `Authorization: Bearer ...`. When set, everything except `/api/v1/health` needs it. Required in production, where `/docs` is off |
 
 ```powershell
 alembic upgrade head

@@ -1,9 +1,10 @@
-import { ArrowRight, Building2, Smartphone } from 'lucide-react'
+import { ArrowRight, Building2, LogOut, Smartphone } from 'lucide-react'
 import { type FormEvent, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { createClient, toApiError } from './api/client'
 import type { Worker } from './api/types'
 import { BrandLogo, Button } from './components/ui'
+import { access } from './lib/access'
 import { session } from './lib/session'
 
 const DEFAULT_WORKER: string = import.meta.env.VITE_DEMO_WORKER_ID ?? 'ravi'
@@ -41,7 +42,10 @@ export function Entry() {
     <div className="flex min-h-dvh flex-col">
       <header className="bg-navy px-6 pb-36 pt-6 text-white sm:px-10">
         <div className="mx-auto max-w-5xl">
-          <BrandLogo light />
+          <div className="flex items-center justify-between gap-4">
+            <BrandLogo light />
+            {access.passcode() && <button type="button" onClick={access.leave} className="-my-1.5 flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium text-white hover:bg-white/10"><LogOut className="size-4" aria-hidden />Leave demo</button>}
+          </div>
           <h1 className="mt-14 max-w-2xl text-balance text-3xl font-semibold tracking-tight text-white sm:text-4xl">Credit that adapts to how people earn.</h1>
           <p className="mt-3 max-w-xl text-white/80">
             One financial intelligence engine, two views: what a worker can realistically afford, and what they can sustainably repay.

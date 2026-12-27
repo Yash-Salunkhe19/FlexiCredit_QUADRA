@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { lazy, Suspense, useState } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
+import { AccessGate } from './AccessGate'
 import { ApiError } from './api/client'
 import { EmptyState, LoadingState } from './components/ui'
 import { Entry } from './Entry'
@@ -25,6 +26,7 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
+        <AccessGate>
         <Suspense fallback={<LoadingState />}>
           <Routes>
             <Route path="/" element={<Entry />} />
@@ -33,6 +35,7 @@ export function App() {
             <Route path="*" element={<EmptyState title="Page not found" action={<a className="text-sm font-medium text-teal underline" href="/">Back to the start</a>} />} />
           </Routes>
         </Suspense>
+        </AccessGate>
       </BrowserRouter>
     </QueryClientProvider>
   )
