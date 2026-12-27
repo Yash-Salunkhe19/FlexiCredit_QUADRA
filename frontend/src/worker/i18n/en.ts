@@ -19,7 +19,7 @@ export const en = {
     goHome: 'Go to Home',
     englishOnly: 'Available in English only',
   },
-  header: { alerts: (n: number) => `Alerts: ${n}` },
+  header: { alerts: (n: number) => `Alerts: ${n}`, alertsUnknown: 'Alerts could not be loaded' },
   nav: { home: 'Home', income: 'Income', simulator: 'Simulator', insights: 'Insights', profile: 'Profile' },
   /** Words for codes the backend returns. */
   codes: {

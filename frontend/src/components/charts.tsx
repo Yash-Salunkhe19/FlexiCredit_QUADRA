@@ -188,8 +188,8 @@ export function SurplusBars({ data, label, height = 260, zeroLabel = 'Required b
 }
 
 /** Two values per group, such as now and simulated. The first is neutral, so the second stands out. */
-export function PairedBars({ data, names, label, height = 300, sign = true }: { data: { name: string; a: string; b: string }[]; names: [string, string]; label: string; height?: number; /** Mark gains with a plus. */ sign?: boolean }) {
-  const rows = data.map((d) => ({ ...d, va: plot(d.a), vb: plot(d.b), ta: formatInr(d.a, { sign }), tb: formatInr(d.b, { sign }) }))
+export function PairedBars({ data, names, label, height = 300, sign = true }: { data: { name: string; a: Money; b: Money }[]; names: [string, string]; label: string; height?: number; /** Mark gains with a plus. */ sign?: boolean }) {
+  const rows = data.map((d) => ({ ...d, va: d.a == null ? null : plot(d.a), vb: d.b == null ? null : plot(d.b), ta: formatInr(d.a, { sign }), tb: formatInr(d.b, { sign }) }))
   const colours = [NEUTRAL, SERIES[0]!]
   const text = { fontSize: 11, fontWeight: 600, fill: 'var(--color-ink)' }
   return (

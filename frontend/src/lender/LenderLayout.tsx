@@ -41,12 +41,13 @@ function Notifications({ applicantId }: { applicantId: string | null }) {
     }
   }, [open])
   const count = applicantId ? (alerts.data?.alerts.length ?? 0) : 0
+  const unknown = !!applicantId && alerts.isError // never look like "no alerts" when they could not be loaded
   return (
     <div className="relative" ref={box}>
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`Alerts${count ? `, ${count} current` : ''}`}
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`Alerts${unknown ? ', could not be loaded' : count ? `, ${count} current` : ''}`}
         className="relative grid size-10 place-items-center rounded-xl text-muted hover:bg-canvas hover:text-navy">
         <Bell className="size-5" aria-hidden />
-        {count > 0 && <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-risk-ink px-1 text-[10px] font-semibold text-white">{count}</span>}
+        {unknown ? <span aria-hidden className="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-amber-tint text-[10px] font-semibold text-amber-ink">?</span> : count > 0 && <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-risk-ink px-1 text-[10px] font-semibold text-white">{count}</span>}
       </button>
       {open && (
         <div role="dialog" aria-label="Current alerts" className="absolute -right-24 top-12 z-30 max-h-[70vh] w-[min(22rem,90vw)] overflow-y-auto rounded-2xl border border-line bg-white p-4 shadow-xl sm:right-0">

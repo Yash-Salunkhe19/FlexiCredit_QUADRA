@@ -115,7 +115,7 @@ Migrating and seeding recreates the synthetic data, so a backup is only needed f
 
 `TEST_DATABASE_URL` is read from the environment or `backend/.env`. No test touches the demo database: backend tests create and drop
 temporary databases, and browser tests start their own backend (port 8011) and app (port 5183) on a database called
-`flexicredit_e2e`, which is recreated on every run. Run the two suites one after the other; together they can overload a laptop.
+`flexicredit_e2e`, which is created for each run and removed afterwards. Run the two suites one after the other; together they can overload a laptop.
 
 ## Development status (27 December 2026)
 
@@ -123,8 +123,9 @@ temporary databases, and browser tests start their own backend (port 8011) and a
 |---|---|
 | Backend, all phases | Complete, 195 of 195 tests pass |
 | Frontend phases 0–4: entry screen and the whole Lender Dashboard | Complete and merged into `main` |
-| Frontend phase 5: Gig Worker app in English, Hindi and Marathi | Complete on `feat/phase-5-worker-app`, waiting for review. 22 unit tests and 95 browser tests pass |
-| Frontend phases 6–8: cross-interface, accessibility, performance and demo checks | Not started |
+| Frontend phase 5: Gig Worker app in English, Hindi and Marathi | Complete and merged into `main` |
+| Frontend phase 6: both interfaces show the same results | Complete on `feat/phase-6-8-final-validation`. 22 unit tests and 119 browser tests pass |
+| Frontend phases 7–8: accessibility, performance and demo readiness | Not started |
 
 Details: `FRONTEND_DEVELOPMENT_STATUS.md`.
 

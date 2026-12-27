@@ -51,7 +51,7 @@ function Compared({ now, then }: { now: TwinState; then: TwinState }) {
   return (
     <Panel title={t.sim.compare}>
       <PairedBars height={220} sign={false} label={t.sim.compare} names={[t.sim.now, t.sim.then]}
-        data={rows.filter((r) => r.id !== 'cash').map((r) => ({ name: { income: t.terms.earnings, savings: t.home.savings, emi: 'EMI' }[r.id]!, a: r.a ?? '0', b: r.b ?? '0' }))} />
+        data={rows.filter((r) => r.id !== 'cash').map((r) => ({ name: { income: t.terms.earnings, savings: t.home.savings, emi: 'EMI' }[r.id]!, a: r.a, b: r.b }))} />
       <table className="mt-5 w-full">
         <caption className="sr-only">{t.sim.compare}</caption>
         <thead><tr className="border-b border-line text-sm text-muted"><th scope="col" className="py-2 text-left font-medium">{t.sim.measure}</th><th scope="col" className="px-2 py-2 text-right font-medium">{t.sim.now}</th><th scope="col" className="py-2 text-right font-medium">{t.sim.then}</th></tr></thead>

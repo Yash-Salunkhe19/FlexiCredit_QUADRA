@@ -8,21 +8,44 @@ Last updated: 27 December 2026.
 | 2 | Lender layout, Overview, Applicants | Complete |
 | 3 | Applicant Profile, Income Intelligence, Affordability, Explainability | Complete |
 | 4 | Stress Testing, Digital Twin, Repayment Planner, Fairness Lab | Complete |
-| 5 | Gig Worker app in English, Hindi and Marathi | Complete on `feat/phase-5-worker-app`, waiting for review |
-| 6–8 | Cross-interface checks, accessibility and performance, full demo journey | Not started |
+| 5 | Gig Worker app in English, Hindi and Marathi | Complete |
+| 6 | Both interfaces agree; states, errors and role boundaries | Complete on `feat/phase-6-8-final-validation` |
+| 7–8 | Accessibility, screen sizes and performance; demo and deployment readiness | Not started |
 
-Phases 3 and 4 are merged into `main`: phase 3 in `a6b4f12` (pull request 1), phase 4 in `64ba801` (pull request 2).
+Merged into `main`: phase 3 in `a6b4f12` (pull request 1), phase 4 in `64ba801` (pull request 2), phase 5 in `89b3d98` (pull request 3).
 
 ## Latest full run
 
-Run on `feat/phase-5-worker-app` with all of phase 5 in place.
+Run on `feat/phase-6-8-final-validation` with all of phase 6 in place.
 
 | Suite | Result |
 |---|---|
 | Types and production build | Passed |
 | Frontend unit tests | 22 passed |
-| Browser tests | 95 passed: phases 1–4 (45), phase 5 (50) |
+| Browser tests | 119 passed: phases 1–4 (45), phase 5 (50), phase 6 (24) |
 | Backend | 195 passed, backend code unchanged |
+
+## Phase 6
+
+No financial logic was added or changed. New browser tests read both interfaces and compare them with each other.
+
+| Area | What is checked |
+|---|---|
+| Same finances | All seven profiles: monthly earnings, average, P25, essentials, existing and proposed EMI, buffer, maximum EMI, headroom, resilience |
+| Stress and repayment | Ravi and Fatima: stress results, every duration, total, interest and due date. The engine's replies to both interfaces are identical |
+| Digital Twin | Ravi and Fatima, three what-ifs each: before, after and stress results are identical, and stored records do not change |
+| Switching people | Replies held back while the applicant or worker changes: old figures disappear and late replies change nothing |
+| Failures | No connection and server errors on 12 screens: a message, and no rupee amount |
+| Roles | No applicant list or lender links in the worker app; the backend refuses other people's records |
+
+**Fixed**
+- The alert bell looked the same when alerts failed to load as when there were none. It now shows "?" and says so to screen readers.
+- An error from "Run new assessment" stayed on screen after switching to another applicant.
+- In the worker's simulator chart, a value that could not be calculated was drawn as ₹0. It is now left out.
+- The browser tests' own database is removed after each run instead of staying on the server.
+
+**Known limit:** the backend believes the worker id in the request header. Anyone who can reach it can state another id and read that
+synthetic profile. Real sign-in is needed before any personal data is used.
 
 ## Phase 5
 
@@ -111,4 +134,4 @@ about 7 seconds, because the backend recalculates every figure for each request.
 
 ## Next
 
-Phase 6: checks across both interfaces. Not started; waiting for approval.
+Phase 7: accessibility, screen sizes, performance and visual review.

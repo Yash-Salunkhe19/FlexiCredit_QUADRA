@@ -17,7 +17,7 @@ export const hi: Strings = {
     goHome: 'होम पर जाएँ',
     englishOnly: 'सिर्फ़ अंग्रेज़ी में उपलब्ध',
   },
-  header: { alerts: (n) => `चेतावनियाँ: ${n}` },
+  header: { alerts: (n) => `चेतावनियाँ: ${n}`, alertsUnknown: 'चेतावनियाँ लोड नहीं हो सकीं' },
   nav: { home: 'होम', income: 'कमाई', simulator: 'सिम्युलेटर', insights: 'सुझाव', profile: 'प्रोफ़ाइल' },
   codes: {
     affordability: {

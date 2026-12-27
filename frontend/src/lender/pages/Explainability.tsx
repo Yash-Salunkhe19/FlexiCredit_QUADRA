@@ -72,7 +72,7 @@ export function Explainability() {
   const explanation = useExplanation(current, language)
   return (
     <>
-      <ApplicantHeader id={id} title="Explainability Report" action={<RunAssessment id={id} label="Run new assessment" />} />
+      <ApplicantHeader id={id} title="Explainability Report" action={<RunAssessment key={id} id={id} label="Run new assessment" />} />
       <Loaded query={history}>
         {() => !current ? <Card><EmptyState title="No assessment yet" action={<RunAssessment id={id} />}>Run an assessment to create the first report.</EmptyState></Card> : (
           <>

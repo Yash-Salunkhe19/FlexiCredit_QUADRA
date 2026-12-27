@@ -29,9 +29,9 @@ function Header() {
           className="h-11 rounded-full bg-white px-3 text-sm font-medium text-navy shadow-[0_1px_3px_rgb(16_43_70/0.06)]">
           {LANGUAGES.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.short}</option>)}
         </select>
-        <Link to="/worker/insights" aria-label={t.header.alerts(count)} className={round}>
+        <Link to="/worker/insights" aria-label={alerts.isError ? t.header.alertsUnknown : t.header.alerts(count)} className={round}>
           <Bell className="size-5" aria-hidden />
-          {count > 0 && <span className="absolute right-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-risk-ink px-1 text-xs font-semibold text-white" aria-hidden>{count}</span>}
+          {alerts.isError ? <span className="absolute right-0 top-0 grid size-5 place-items-center rounded-full bg-amber-tint text-xs font-semibold text-amber-ink" aria-hidden>?</span> : count > 0 && <span className="absolute right-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-risk-ink px-1 text-xs font-semibold text-white" aria-hidden>{count}</span>}
         </Link>
       </div>
     </header>
