@@ -9,15 +9,15 @@ Last updated: 27 December 2026.
 | 3 | Applicant Profile, Income Intelligence, Affordability, Explainability | Complete |
 | 4 | Stress Testing, Digital Twin, Repayment Planner, Fairness Lab | Complete |
 | 5 | Gig Worker app in English, Hindi and Marathi | Complete |
-| 6 | Both interfaces agree; states, errors and role boundaries | Complete on `feat/phase-6-8-final-validation` |
-| 7 | Accessibility, screen sizes, performance, visual review | Complete on `feat/phase-6-8-final-validation` |
-| 8 | Demo and deployment readiness | Complete on `feat/phase-6-8-final-validation`, waiting for review |
+| 6 | Both interfaces agree; states, errors and role boundaries | Complete |
+| 7 | Accessibility, screen sizes, performance, visual review | Complete |
+| 8 | Demo and deployment readiness | Complete |
 
-Merged into `main`: phase 3 in `a6b4f12` (pull request 1), phase 4 in `64ba801` (pull request 2), phase 5 in `89b3d98` (pull request 3).
+Merged into `main`: phase 3 in `a6b4f12` (pull request 1), phase 4 in `64ba801` (pull request 2), phase 5 in `89b3d98` (pull request 3), phases 6–8 in `740f161` (pull request 4).
 
 ## Latest full run
 
-Run on `feat/phase-6-8-final-validation` with all of phase 8 in place.
+Run on `feat/phase-6-8-final-validation` with all of phase 8 in place. The merged `main` (`740f161`) has identical files.
 
 | Suite | Result |
 |---|---|
