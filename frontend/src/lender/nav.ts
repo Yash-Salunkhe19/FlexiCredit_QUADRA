@@ -1,4 +1,4 @@
-import { Activity, Banknote, CalendarClock, ChartNoAxesCombined, FileText, FlaskConical, LayoutDashboard, type LucideIcon, Scale, Users } from 'lucide-react'
+import { Activity, Banknote, CalendarClock, ChartNoAxesCombined, FileText, FlaskConical, LayoutDashboard, type LucideIcon, ReceiptIndianRupee, Scale, Users } from 'lucide-react'
 
 export type NavItem = { section: string; label: string; icon: LucideIcon; perApplicant?: boolean }
 
@@ -11,5 +11,6 @@ export const NAV: NavItem[] = [
   { section: 'twin', label: 'Financial Digital Twin', icon: FlaskConical, perApplicant: true },
   { section: 'repayment', label: 'Repayment Planner', icon: CalendarClock, perApplicant: true },
   { section: 'explainability', label: 'Explainability', icon: FileText, perApplicant: true },
+  { section: 'payments', label: 'Payment Review', icon: ReceiptIndianRupee },
   { section: 'fairness', label: 'Fairness Lab', icon: Scale },
 ]
