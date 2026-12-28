@@ -24,8 +24,8 @@ from app.schemas.repayments import (
     RepaymentDetail,
     RepaymentEventOut,
     RepaymentInput,
-    RepaymentOut,
     RepaymentUpdate,
+    ReportedRepaymentOut,
     VerifyRequest,
 )
 from app.services.evidence import Checked
@@ -249,11 +249,11 @@ def _with_context():
     return select(S, Worker.name, E.media_type, E.size_bytes).join(Worker, Worker.id == S.worker_id).outerjoin(E)
 
 
-def _out(rows: Sequence[Row], db: Session, role: str) -> list[RepaymentOut]:
+def _out(rows: Sequence[Row], db: Session, role: str) -> list[ReportedRepaymentOut]:
     duplicates = _duplicates(db, [r[0].id for r in rows]) if role == "lender" and rows else {}
-    columns = [f for f in RepaymentOut.model_fields if f in S.__table__.columns]
+    columns = [f for f in ReportedRepaymentOut.model_fields if f in S.__table__.columns]
     return [
-        RepaymentOut(
+        ReportedRepaymentOut(
             **{f: getattr(row, f) for f in columns},
             worker_name=name,
             evidence=EvidenceOut(media_type=media_type, size_bytes=size) if size else None,
@@ -274,7 +274,7 @@ def detail(db: Session, submission_id: str, role: str) -> RepaymentDetail:
 
 def listing(
     db: Session, role: str, worker_id: str | None, status: RepaymentStatus | None, limit: int, offset: int
-) -> tuple[list[RepaymentOut], int, dict[RepaymentStatus, int]]:
+) -> tuple[list[ReportedRepaymentOut], int, dict[RepaymentStatus, int]]:
     mine = [S.worker_id == worker_id] if worker_id else []
     found = dict(db.execute(select(S.status, func.count()).where(*mine).group_by(S.status)).all())
     counts = {s: found.get(s, 0) for s in RepaymentStatus}

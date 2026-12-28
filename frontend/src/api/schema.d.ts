@@ -541,6 +541,112 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/repayments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Repayments
+         * @description A worker always gets only their own. A lender gets everyone's unless a worker is chosen.
+         */
+        get: operations["list_repayments_api_v1_repayments_get"];
+        put?: never;
+        /**
+         * Submit
+         * @description Report a repayment. It always starts as pending_review; `details` is a RepaymentInput as JSON.
+         */
+        post: operations["submit_api_v1_repayments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repayments/{repayment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Repayment
+         * @description One repayment with its full history.
+         */
+        get: operations["get_repayment_api_v1_repayments__repayment_id__get"];
+        /**
+         * Edit
+         * @description Correct a repayment that is still pending. `details` is a RepaymentUpdate as JSON.
+         */
+        put: operations["edit_api_v1_repayments__repayment_id__put"];
+        post?: never;
+        /**
+         * Delete
+         * @description Withdraw a repayment that is still pending, together with its receipt.
+         */
+        delete: operations["delete_api_v1_repayments__repayment_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repayments/{repayment_id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Evidence */
+        get: operations["get_evidence_api_v1_repayments__repayment_id__evidence_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repayments/{repayment_id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify
+         * @description Record that the payment was confirmed with evidence that does not come from the worker.
+         */
+        post: operations["verify_api_v1_repayments__repayment_id__verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repayments/{repayment_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject */
+        post: operations["reject_api_v1_repayments__repayment_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/fairness/check": {
         parameters: {
             query?: never;
@@ -794,6 +900,17 @@ export interface components {
             data?: components["schemas"]["MonthlyEarningsOut"] | null;
             error?: components["schemas"]["ErrorInfo"] | null;
         };
+        /** ApiResponse[NoneType] */
+        ApiResponse_NoneType_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: null;
+            error?: components["schemas"]["ErrorInfo"] | null;
+        };
         /** ApiResponse[RecommendationsOut] */
         ApiResponse_RecommendationsOut_: {
             /**
@@ -802,6 +919,26 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["RecommendationsOut"] | null;
+            error?: components["schemas"]["ErrorInfo"] | null;
+        };
+        /** ApiResponse[RepaymentDetail] */
+        ApiResponse_RepaymentDetail_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["RepaymentDetail"] | null;
+            error?: components["schemas"]["ErrorInfo"] | null;
+        };
+        /** ApiResponse[RepaymentList] */
+        ApiResponse_RepaymentList_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["RepaymentList"] | null;
             error?: components["schemas"]["ErrorInfo"] | null;
         };
         /** ApiResponse[RepaymentOut] */
@@ -1018,6 +1155,32 @@ export interface components {
             /** Explanation */
             explanation: string;
         };
+        /** Body_edit_api_v1_repayments__repayment_id__put */
+        Body_edit_api_v1_repayments__repayment_id__put: {
+            /**
+             * Details
+             * @description The fields as JSON
+             */
+            details: string;
+            /**
+             * Receipt
+             * @description JPG, PNG or WEBP, at most 5 MB
+             */
+            receipt?: string | null;
+        };
+        /** Body_submit_api_v1_repayments_post */
+        Body_submit_api_v1_repayments_post: {
+            /**
+             * Details
+             * @description The fields as JSON
+             */
+            details: string;
+            /**
+             * Receipt
+             * @description JPG, PNG or WEBP, at most 5 MB
+             */
+            receipt?: string | null;
+        };
         /** CashFlow */
         CashFlow: {
             /** Worker Id */
@@ -1206,6 +1369,13 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        /** EvidenceOut */
+        EvidenceOut: {
+            /** Media Type */
+            media_type: string;
+            /** Size Bytes */
+            size_bytes: number;
+        };
         /** ExplanationOut */
         ExplanationOut: {
             /** Assessment Id */
@@ -1221,6 +1391,22 @@ export interface components {
             risks: components["schemas"]["MessageOut"][];
             /** Recommendations */
             recommendations: components["schemas"]["MessageOut"][];
+        };
+        /**
+         * Extracted
+         * @description What the worker's device read from the image. Kept for the reviewer to compare; never trusted as a fact.
+         */
+        Extracted: {
+            /** Amount */
+            amount?: string | null;
+            /** Payment Date */
+            payment_date?: string | null;
+            /** Upi Reference */
+            upi_reference?: string | null;
+            /** Recipient Name */
+            recipient_name?: string | null;
+            /** App */
+            app?: string | null;
         };
         /** FairnessOut */
         FairnessOut: {
@@ -1457,6 +1643,11 @@ export interface components {
             /** Is Active */
             is_active: boolean;
         };
+        /**
+         * PaymentMethod
+         * @enum {string}
+         */
+        PaymentMethod: "upi" | "bank_transfer" | "cash";
         /** PayoutGapOut */
         PayoutGapOut: {
             /** Source Id */
@@ -1492,6 +1683,16 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** PossibleDuplicate */
+        PossibleDuplicate: {
+            /** Repayment Id */
+            repayment_id: string;
+            /** Worker Id */
+            worker_id: string;
+            status: components["schemas"]["RepaymentStatus"];
+            /** Reasons */
+            reasons: ("same_reference" | "same_image" | "same_amount_and_date")[];
+        };
         /** ProfileFairness */
         ProfileFairness: {
             /** Worker Id */
@@ -1517,6 +1718,103 @@ export interface components {
             outcome: string;
             /** Recommendations */
             recommendations: components["schemas"]["MessageOut"][];
+        };
+        /** RejectRequest */
+        RejectRequest: {
+            /** Version */
+            version: number;
+            /** Reviewer Name */
+            reviewer_name: string;
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * RepaymentAction
+         * @enum {string}
+         */
+        RepaymentAction: "submitted" | "edited" | "verified" | "rejected";
+        /** RepaymentDetail */
+        RepaymentDetail: {
+            /** Id */
+            id: string;
+            /** Worker Id */
+            worker_id: string;
+            /** Worker Name */
+            worker_name: string;
+            /** Amount */
+            amount: string;
+            /**
+             * Payment Date
+             * Format: date
+             */
+            payment_date: string;
+            method: components["schemas"]["PaymentMethod"];
+            /** Upi Reference */
+            upi_reference: string | null;
+            /** Recipient Name */
+            recipient_name: string | null;
+            /** Notes */
+            notes: string | null;
+            extracted: components["schemas"]["Extracted"] | null;
+            status: components["schemas"]["RepaymentStatus"];
+            /** Version */
+            version: number;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            evidence: components["schemas"]["EvidenceOut"] | null;
+            /** Reviewer Name */
+            reviewer_name: string | null;
+            /** Reviewer Identity */
+            reviewer_identity: "self_declared" | null;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            verification_basis: components["schemas"]["VerificationBasis"] | null;
+            /** Verification Reference */
+            verification_reference: string | null;
+            /** Rejection Reason */
+            rejection_reason: string | null;
+            /** Possible Duplicates */
+            possible_duplicates: components["schemas"]["PossibleDuplicate"][] | null;
+            /** History */
+            history: components["schemas"]["RepaymentEventOut"][];
+        };
+        /** RepaymentEventOut */
+        RepaymentEventOut: {
+            action: components["schemas"]["RepaymentAction"];
+            from_status: components["schemas"]["RepaymentStatus"] | null;
+            to_status: components["schemas"]["RepaymentStatus"];
+            /** Actor Role */
+            actor_role: string;
+            /** Actor Name */
+            actor_name: string;
+            /** Details */
+            details: {
+                [key: string]: string | string[];
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** RepaymentList */
+        RepaymentList: {
+            /** Items */
+            items: components["schemas"]["ReportedRepaymentOut"][];
+            /** Total */
+            total: number;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
         };
         /** RepaymentOptionOut */
         RepaymentOptionOut: {
@@ -1614,6 +1912,65 @@ export interface components {
             due_days: number[];
             /** @default conservative */
             constraint: components["schemas"]["Constraint"];
+        };
+        /**
+         * RepaymentStatus
+         * @enum {string}
+         */
+        RepaymentStatus: "pending_review" | "verified" | "rejected";
+        /**
+         * ReportedRepaymentOut
+         * @description A repayment the worker reports. It is not a bank record and is not used in any calculation.
+         */
+        ReportedRepaymentOut: {
+            /** Id */
+            id: string;
+            /** Worker Id */
+            worker_id: string;
+            /** Worker Name */
+            worker_name: string;
+            /** Amount */
+            amount: string;
+            /**
+             * Payment Date
+             * Format: date
+             */
+            payment_date: string;
+            method: components["schemas"]["PaymentMethod"];
+            /** Upi Reference */
+            upi_reference: string | null;
+            /** Recipient Name */
+            recipient_name: string | null;
+            /** Notes */
+            notes: string | null;
+            extracted: components["schemas"]["Extracted"] | null;
+            status: components["schemas"]["RepaymentStatus"];
+            /** Version */
+            version: number;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            evidence: components["schemas"]["EvidenceOut"] | null;
+            /** Reviewer Name */
+            reviewer_name: string | null;
+            /** Reviewer Identity */
+            reviewer_identity: "self_declared" | null;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            verification_basis: components["schemas"]["VerificationBasis"] | null;
+            /** Verification Reference */
+            verification_reference: string | null;
+            /** Rejection Reason */
+            rejection_reason: string | null;
+            /** Possible Duplicates */
+            possible_duplicates: components["schemas"]["PossibleDuplicate"][] | null;
         };
         /** ResilienceFactorOut */
         ResilienceFactorOut: {
@@ -1872,6 +2229,30 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * VerificationBasis
+         * @description What a reviewer checked. All are independent of the worker: the uploaded receipt is not on this list on purpose.
+         * @enum {string}
+         */
+        VerificationBasis: "lender_account_statement" | "payment_provider_confirmation" | "recipient_confirmation";
+        /**
+         * VerifyRequest
+         * @description There is no option for "the screenshot": a receipt from the worker cannot confirm itself.
+         */
+        VerifyRequest: {
+            /** Version */
+            version: number;
+            /** Reviewer Name */
+            reviewer_name: string;
+            basis: components["schemas"]["VerificationBasis"];
+            /** Basis Reference */
+            basis_reference: string;
+            /**
+             * Independently Checked
+             * @constant
+             */
+            independently_checked: true;
         };
         /** VolatilityOut */
         VolatilityOut: {
@@ -3108,6 +3489,313 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_RepaymentOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_repayments_api_v1_repayments_get: {
+        parameters: {
+            query?: {
+                worker_id?: string | null;
+                status?: components["schemas"]["RepaymentStatus"] | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: {
+                /** @description Demo role: worker or lender */
+                "x-demo-role"?: string | null;
+                /** @description Required for the worker role */
+                "x-demo-worker-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RepaymentList_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_api_v1_repayments_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Demo role: worker or lender */
+                "x-demo-role"?: string | null;
+                /** @description Required for the worker role */
+                "x-demo-worker-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_submit_api_v1_repayments_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RepaymentDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_repayment_api_v1_repayments__repayment_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Demo role: worker or lender */
+                "x-demo-role"?: string | null;
+                /** @description Required for the worker role */
+                "x-demo-worker-id"?: string | null;
+            };
+            path: {
+                repayment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RepaymentDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_api_v1_repayments__repayment_id__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Demo role: worker or lender */
+                "x-demo-role"?: string | null;
+                /** @description Required for the worker role */
+                "x-demo-worker-id"?: string | null;
+            };
+            path: {
+                repayment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_edit_api_v1_repayments__repayment_id__put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RepaymentDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_api_v1_repayments__repayment_id__delete: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: {
+                /** @description Demo role: worker or lender */
+                "x-demo-role"?: string | null;
+                /** @description Required for the worker role */
+                "x-demo-worker-id"?: string | null;
+            };
+            path: {
+                repayment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NoneType_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_evidence_api_v1_repayments__repayment_id__evidence_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Demo role: worker or lender */
+                "x-demo-role"?: string | null;
+                /** @description Required for the worker role */
+                "x-demo-worker-id"?: string | null;
+            };
+            path: {
+                repayment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_api_v1_repayments__repayment_id__verify_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Demo role: worker or lender */
+                "x-demo-role"?: string | null;
+                /** @description Required for the worker role */
+                "x-demo-worker-id"?: string | null;
+            };
+            path: {
+                repayment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RepaymentDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_api_v1_repayments__repayment_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Demo role: worker or lender */
+                "x-demo-role"?: string | null;
+                /** @description Required for the worker role */
+                "x-demo-worker-id"?: string | null;
+            };
+            path: {
+                repayment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RepaymentDetail_"];
                 };
             };
             /** @description Validation Error */

@@ -92,7 +92,7 @@ class PossibleDuplicate(ApiModel):
     reasons: list[Literal["same_reference", "same_image", "same_amount_and_date"]]
 
 
-class RepaymentOut(ApiModel):
+class ReportedRepaymentOut(ApiModel):
     """A repayment the worker reports. It is not a bank record and is not used in any calculation."""
 
     id: str
@@ -129,11 +129,11 @@ class RepaymentEventOut(ApiModel):
     created_at: datetime
 
 
-class RepaymentDetail(RepaymentOut):
+class RepaymentDetail(ReportedRepaymentOut):
     history: list[RepaymentEventOut]
 
 
 class RepaymentList(ApiModel):
-    items: list[RepaymentOut]
+    items: list[ReportedRepaymentOut]
     total: int
     counts: dict[RepaymentStatus, int]  # for the same worker filter, whatever status is shown

@@ -525,3 +525,9 @@ def test_a_database_failure_is_reported_without_details(api, monkeypatch):
     r = api.get(URL, headers=LENDER)
     refused(r, 503, "database_unavailable")
     assert "secret" not in r.text and "password" not in r.text
+
+
+def test_api_type_names_stay_unique(client):
+    """Two types of one name would be renamed in the API description, which the frontend's types come from."""
+    names = client.get("/api/v1/openapi.json").json()["components"]["schemas"]
+    assert "RepaymentOut" in names and not [n for n in names if n.startswith("app__")]
