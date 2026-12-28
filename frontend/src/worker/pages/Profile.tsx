@@ -90,6 +90,7 @@ export function Profile() {
         <div className="space-y-5"><About /><Records /></div>
         <div className="space-y-5">
           <LanguagePanel />
+          <Panel title={t.repay.title}><p className="mb-3 leading-relaxed text-muted">{t.repay.homeText}</p><Go quiet to="/worker/repayments">{t.repay.open}</Go></Panel>
           <Panel title={t.profile.demoTitle}>
             <Notice tone="neutral">{t.profile.demoText}</Notice>
             <p className="my-4 leading-relaxed">{t.profile.own}</p>

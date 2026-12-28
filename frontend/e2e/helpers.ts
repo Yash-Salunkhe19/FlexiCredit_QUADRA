@@ -44,3 +44,16 @@ export async function asWorkerApp(page: Page, id = 'ravi', language = 'en') {
     sessionStorage.setItem('flexicredit.language', l!)
   }, [id, language])
 }
+
+export const iso = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).toISOString().slice(0, 10)
+export const reference = () => String(Math.floor(1e11 + Math.random() * 8e11))
+
+/** Stores a reported repayment without using the screens. */
+export async function storeRepayment(worker: string, more: object = {}, receipt?: Buffer) {
+  const form = new FormData()
+  form.append('details', JSON.stringify({ amount: '1500', payment_date: iso(4), method: 'upi', details_confirmed: true, ...more }))
+  if (receipt) form.append('receipt', new Blob([new Uint8Array(receipt)]), 'receipt.png')
+  const json = await (await fetch(`${API}/api/v1/repayments`, { method: 'POST', headers: asWorker(worker), body: form })).json()
+  if (!json.success) throw new Error(JSON.stringify(json.error))
+  return json.data
+}

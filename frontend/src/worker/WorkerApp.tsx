@@ -12,6 +12,8 @@ import { MyIncome } from './pages/MyIncome'
 import { Planner } from './pages/Planner'
 import { Profile } from './pages/Profile'
 import { Readiness } from './pages/Readiness'
+import { EditRepayment, NewRepayment } from './pages/RepaymentForm'
+import { RepaymentDetails, Repayments } from './pages/Repayments'
 import { Simulator } from './pages/Simulator'
 import { WorkerLayout } from './WorkerLayout'
 
@@ -38,6 +40,10 @@ function Screens({ id }: { id: string }) {
           <Route path="insights" element={<Insights />} />
           <Route path="income" element={<MyIncome />} />
           <Route path="profile" element={<Profile />} />
+          <Route path="repayments" element={<Repayments />} />
+          <Route path="repayments/new" element={<NewRepayment />} />
+          <Route path="repayments/:id" element={<RepaymentDetails />} />
+          <Route path="repayments/:id/edit" element={<EditRepayment />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

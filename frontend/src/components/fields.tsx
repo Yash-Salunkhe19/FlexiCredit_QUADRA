@@ -61,3 +61,15 @@ export function Choices<V extends string>({ legend, name, value, onChange, optio
     </fieldset>
   )
 }
+
+/** Plain text, a longer note or a date. */
+export function TextField({ label, value, onChange, error, hint, type = 'text', rows, max, maxLength }: Field & { type?: 'text' | 'date'; rows?: number; max?: string; maxLength?: number }) {
+  const id = useId()
+  const shared = { id, value, maxLength, 'aria-invalid': !!error, 'aria-describedby': error || hint ? `${id}-hint` : undefined }
+  return (
+    <Wrap id={id} label={label} error={error} hint={hint}>
+      {rows ? <textarea {...shared} rows={rows} onChange={(e) => onChange(e.target.value)} className={cx(input, 'h-auto border-line py-2')} />
+        : <input {...shared} type={type} max={max} autoComplete="off" onChange={(e) => onChange(e.target.value)} className={cx(input, 'border-line')} />}
+    </Wrap>
+  )
+}
