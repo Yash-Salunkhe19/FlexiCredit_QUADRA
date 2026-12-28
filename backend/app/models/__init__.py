@@ -1,5 +1,6 @@
 """Database models. Import every model here so migrations see it."""
 
+from app.models.repayments import RepaymentEvent, RepaymentEvidence, RepaymentSubmission
 from app.models.tables import (
     Assessment,
     BalanceSnapshot,
@@ -20,6 +21,9 @@ __all__ = [
     "MonthlySummary",
     "Obligation",
     "Recommendation",
+    "RepaymentEvent",
+    "RepaymentEvidence",
+    "RepaymentSubmission",
     "StressScenario",
     "Transaction",
     "Worker",

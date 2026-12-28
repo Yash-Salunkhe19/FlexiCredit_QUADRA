@@ -9,6 +9,7 @@ from app.api.v1 import (
     health,
     income,
     repayment,
+    repayments,
     stress_tests,
     transactions,
     workers,
@@ -27,6 +28,7 @@ for router in (
     digital_twin.router,
     alerts.router,
     repayment.router,
+    repayments.router,
     fairness.router,
 ):
     api_router.include_router(router)
