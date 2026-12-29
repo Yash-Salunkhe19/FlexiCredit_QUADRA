@@ -66,3 +66,14 @@ tmp/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Android / Gradle generated files
+.gradle/
+**/build/
+local.properties
+frontend/android/gradle/gradle-daemon-jvm.properties
+*.jks
+*.keystore
+
+# Android release artifacts
+frontend/android/app/release/
