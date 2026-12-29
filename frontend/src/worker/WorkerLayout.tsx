@@ -9,7 +9,7 @@ import { LANGUAGES, useI18n } from './i18n'
 import { useMe } from './parts'
 
 const NAV = [
-  { to: '/worker', key: 'home', icon: House, also: ['/worker/readiness', '/worker/planner'] },
+  { to: '/worker', key: 'home', icon: House, also: ['/worker/readiness', '/worker/planner', '/worker/repayments'] },
   { to: '/worker/income', key: 'income', icon: ChartNoAxesColumn },
   { to: '/worker/simulator', key: 'simulator', icon: SlidersHorizontal },
   { to: '/worker/insights', key: 'insights', icon: Lightbulb },
@@ -43,7 +43,7 @@ export function WorkerLayout() {
   const { t } = useI18n()
   const { pathname } = useLocation()
   const main = useRef<HTMLElement>(null)
-  const titles: Record<string, string> = { '': t.nav.home, income: t.income.title, readiness: t.readiness.title, planner: t.plan.title, simulator: t.sim.title, insights: t.insights.title, profile: t.profile.title }
+  const titles: Record<string, string> = { '': t.nav.home, income: t.income.title, readiness: t.readiness.title, planner: t.plan.title, simulator: t.sim.title, insights: t.insights.title, profile: t.profile.title, repayments: t.repay.title }
   const section = pathname.split('/')[2] ?? ''
   usePage(titles[section] ?? t.common.pageNotFound, section, main)
   return (
@@ -54,7 +54,7 @@ export function WorkerLayout() {
       <nav aria-label={t.common.menu} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:inset-x-auto md:bottom-5 md:left-1/2 md:w-[34rem] md:-translate-x-1/2 md:rounded-3xl md:border md:pb-0 md:shadow-lg">
         <ul className="grid grid-cols-5 px-1 md:px-3">
           {NAV.map((n) => {
-            const here = pathname === n.to || (n.to !== '/worker' && pathname.startsWith(`${n.to}/`)) || ('also' in n && (n.also as readonly string[]).includes(pathname))
+            const here = pathname === n.to || (n.to !== '/worker' && pathname.startsWith(`${n.to}/`)) || ('also' in n && n.also.some((p) => pathname === p || pathname.startsWith(`${p}/`)))
             return (
               <li key={n.key}>
                 <NavLink to={n.to} end aria-current={here ? 'page' : undefined} className={cx('flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium', here ? 'text-teal' : 'text-muted hover:text-navy')}>

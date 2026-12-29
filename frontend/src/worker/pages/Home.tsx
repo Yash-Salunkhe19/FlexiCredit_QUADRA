@@ -123,6 +123,7 @@ export function Home() {
         </div>
         <div className="space-y-5">
           <Panel title={t.home.readinessTitle}><Loaded query={affordability}>{(a) => <Readiness a={a} />}</Loaded></Panel>
+          <Panel title={t.repay.title}><p className="mb-3 leading-relaxed text-muted">{t.repay.homeText}</p><Go quiet to="/worker/repayments">{t.repay.open}</Go></Panel>
           <Panel title={t.home.incomeTitle} action={<Go quiet to="/worker/income">{t.home.incomeOpen}</Go>}><Loaded query={income}>{(i) => <IncomeSummary income={i} />}</Loaded></Panel>
         </div>
       </div>

@@ -38,12 +38,14 @@ holds up in a bad month before anyone commits to it.
 - What if…?: a Digital Twin for lower income, days without work and sudden costs
 - Repayment planner: durations, instalments and repayment days compared
 - Insights: alerts, suggestions and a financial cushion score with its reasons
+- My Repayments: report a UPI, bank or cash repayment with an optional receipt, and follow its review
 
 **Lender Dashboard**
 - Overview, applicant list and full applicant profile
 - Income Intelligence, Affordability Assessment and Stress Testing (normal, lean and severe months)
 - Financial Digital Twin and Repayment Planner
 - Explainability: saved assessments with data used, reasons, risks and recommendations
+- Payment Review: check reported repayments against an independent source, then verify or reject them
 - Fairness Lab: does the job label alone change a result?
 
 ## Architecture
@@ -55,6 +57,18 @@ Lender Dashboard (desktop) ────┘
 ```
 
 Both interfaces use one engine. All financial calculations happen in the backend; the frontend only displays them.
+
+### Three kinds of payment information, kept apart
+
+| Kind | Where | Used in calculations? |
+|---|---|---|
+| Synthetic bank records, in the style of Account Aggregator data | `transactions` | Yes |
+| Repayments a worker reports, with or without a receipt: **unverified** | `repayment_submissions`, status `pending_review` | No |
+| Reported repayments a reviewer confirmed with evidence that does not come from the worker | Same table, status `verified`, with the source checked | No |
+
+A receipt can be edited, so it never verifies a payment, and the backend has no option to use it for that. The reviewer's name is typed in: without
+a sign-in, the demo cannot prove who reviewed something. Reading a receipt (Tesseract.js, on the worker's own device) is optional and can be wrong,
+so the worker confirms every detail, and typing them in always works.
 
 **Backend:** Python 3.13, FastAPI, PostgreSQL 19, SQLAlchemy 2, Alembic, Pydantic 2, pandas, NumPy, pytest.
 **Frontend:** React 19, TypeScript, Vite, Tailwind CSS 4, React Router, TanStack Query, Axios, Recharts, Lucide, Vitest, Playwright.
@@ -171,15 +185,25 @@ Migrating and seeding recreates the synthetic data, so a backup is only needed f
 temporary databases, and browser tests start their own backend (port 8011) and app (port 5183) on a database called
 `flexicredit_e2e`, which is created for each run and removed afterwards. Run the two suites one after the other; together they can overload a laptop.
 
-## Development status (27 December 2026)
+## Development status (29 December 2026)
 
 | Part | Status |
 |---|---|
-| Backend, all phases | Complete, 235 of 235 tests pass |
+| Backend, all original phases | Complete and merged into `main` |
 | Frontend phases 0–4: entry screen and the whole Lender Dashboard | Complete and merged into `main` |
 | Frontend phase 5: Gig Worker app in English, Hindi and Marathi | Complete and merged into `main` |
-| Frontend phases 6–8: both interfaces agree, accessibility, screen sizes, performance, demo readiness | Complete and merged into `main`. 22 unit tests and 137 browser tests pass |
-| Free hosting: Vercel, Render and Neon | Prepared and tested locally, **not deployed**. Adds the demo passcode, with 32 backend, 4 unit and 7 browser tests |
+| Frontend phases 6–8: both interfaces agree, accessibility, screen sizes, performance, demo readiness | Complete and merged into `main` |
+| Free hosting: Vercel, Render and Neon | The original prototype is **deployed**, behind the demo passcode |
+| My Repayments and Payment Review | Complete on `feat/upi-repayment-evidence`. **Not merged and not deployed**: tested on a development computer only, never on the live site |
+
+Latest full run, 29 December 2026, on `feat/upi-repayment-evidence`. No original test was changed, and none failed or was skipped:
+
+| Suite | Original tests | New tests for reported repayments |
+|---|---|---|
+| Backend | 235 of 235 passed | 76 of 76 passed |
+| Frontend unit tests | 26 of 26 passed | 39 of 39 passed |
+| Browser tests | 137 of 137 passed, as on the unchanged `main` (`fce8737`) | 14 of 14 passed |
+| Hosted-demo browser tests, run locally | 7 of 7 passed | None |
 
 Details: `FRONTEND_DEVELOPMENT_STATUS.md`.
 
@@ -188,12 +212,13 @@ Details: `FRONTEND_DEVELOPMENT_STATUS.md`.
 ## Known limitations
 
 - No real authentication. The role headers only select a demo view, and the hosted demo's passcode is shared by everyone, so do not load personal data.
+- Reported repayments: the reviewer's identity is self-declared. Text is read from receipts in English only and often misses the amount.
 - No live bank, Account Aggregator or credit bureau connection. All feeds are simulated.
 - P25 describes past earnings and does not predict income. Resilience weights and alert limits are not calibrated.
 - The fairness check covers only the worker-category label and does not certify the system as unbiased.
 - Hindi and Marathi text has not been reviewed by fluent speakers. Some calculation notes from the backend are in English only.
 - Accessibility was checked with automated rules and the keyboard, not with a real screen reader.
-- Not deployed, and not tested under load. See `DEPLOYMENT_GUIDE.md`.
+- The original prototype is deployed, but the repayment feature is not. Nothing was tested under load. See `DEPLOYMENT_GUIDE.md`.
 
 ## Git workflow
 

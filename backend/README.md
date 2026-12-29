@@ -87,6 +87,14 @@ Send `X-Demo-Role: lender`, or `X-Demo-Role: worker` with `X-Demo-Worker-Id: rav
 | Alerts | `GET /alerts/{worker_id}?include_past=true` |
 | Repayment | `POST /repayment/options` |
 | Fairness | `POST /fairness/check` (lender only) |
+| Reported repayments | `GET, POST /repayments`; `GET, PUT, DELETE /repayments/{id}`; `GET /repayments/{id}/evidence`; `POST /repayments/{id}/verify`, `/reject` (lender only) |
+
+**Reported repayments** are what workers say they paid. No calculation reads them. Every one starts as `pending_review`; only a lender can change that, once,
+and verifying needs an independent source (`lender_account_statement`, `payment_provider_confirmation` or `recipient_confirmation`), never the receipt.
+`POST` and `PUT` take a form with `details` (JSON) and an optional `receipt`: JPG, PNG or WEBP, at most 5 MB, checked by decoding it. Images are kept in PostgreSQL
+because Render's disk is wiped at each restart: at most 100 repayments and 25 images per worker, and 300 MB in all. A reference can be used once
+per worker unless it was rejected; other likely duplicates are pointed out to the lender. `repayment_events` keeps every change.
+Deleting a pending repayment, or resetting the demo profiles, deletes its image and history too.
 
 Role differences: lenders see provenance with descriptions hidden and account numbers masked; workers see only
 their own data, without the baseline comparison or record audit list.

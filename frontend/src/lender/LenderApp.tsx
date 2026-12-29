@@ -13,6 +13,7 @@ import { Explainability } from './pages/Explainability'
 import { FairnessLab } from './pages/FairnessLab'
 import { IncomeIntelligence } from './pages/IncomeIntelligence'
 import { Overview } from './pages/Overview'
+import { PaymentReview, PaymentReviewDetail } from './pages/PaymentReview'
 import { RepaymentPlanner } from './pages/RepaymentPlanner'
 import { StressTesting } from './pages/StressTesting'
 
@@ -40,6 +41,8 @@ export default function LenderApp() {
               <Route path=":id" element={page} />
             </Route>
           ))}
+          <Route path="payments" element={<PaymentReview />} />
+          <Route path="payments/:repaymentId" element={<PaymentReviewDetail />} />
           <Route path="fairness" element={<FairnessLab />} />
           <Route path="*" element={<EmptyState title="Page not found">Choose a section from the menu.</EmptyState>} />
         </Route>

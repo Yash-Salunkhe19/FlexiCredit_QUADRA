@@ -25,6 +25,8 @@ export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? 'http:/
 
 // Free hosting needs about a minute to wake up. On a developer's computer a silent backend should be reported sooner.
 const TIMEOUT = GATED ? 90_000 : 20_000
+/** A receipt of up to 5 MB takes a while on a slow mobile connection. */
+const UPLOAD_TIMEOUT = 180_000
 
 export function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error
@@ -42,24 +44,33 @@ export function createClient(session: DemoSession, http: AxiosInstance = axios.c
   const headers: Record<string, string> = { 'X-Demo-Role': session.role }
   if (session.role === 'worker') headers['X-Demo-Worker-Id'] = session.workerId
 
-  async function call<T>(method: 'get' | 'post', path: string, options: { params?: object; data?: object; signal?: AbortSignal }) {
+  type Options = { params?: object; data?: object; signal?: AbortSignal; timeout?: number }
+  async function request(method: 'get' | 'post' | 'put' | 'delete', path: string, options: Options & { responseType?: 'blob' }) {
     const passcode = access.passcode()
     try {
-      const reply = await http.request({
+      return await http.request({
         baseURL: `${API_BASE_URL}/api/v1`, url: path, method, headers: passcode ? { ...headers, Authorization: `Bearer ${passcode}` } : headers, timeout: TIMEOUT, ...options,
       })
-      if (reply.data?.success !== true) throw new ApiError('The server gave an unexpected reply.', 'bad_reply', reply.status)
-      return reply.data.data as T
     } catch (error) {
+      // When a file was asked for, the backend's explanation arrives as a file too.
+      if (axios.isAxiosError(error) && error.response?.data instanceof Blob) error.response.data = await error.response.data.text().then(JSON.parse).catch(() => null)
       const problem = toApiError(error)
       if (problem.code === 'access_denied') access.refuse(passcode)
       throw problem
     }
   }
+  async function call<T>(method: 'get' | 'post' | 'put' | 'delete', path: string, options: Options) {
+    const reply = await request(method, path, options)
+    if (reply.data?.success !== true) throw new ApiError('The server gave an unexpected reply.', 'bad_reply', reply.status)
+    return reply.data.data as T
+  }
   return {
     session,
     get: <T>(path: string, params?: object, signal?: AbortSignal) => call<T>('get', path, { params, signal }),
     post: <T>(path: string, data: object, signal?: AbortSignal) => call<T>('post', path, { data, signal }),
+    upload: <T>(method: 'post' | 'put', path: string, data: FormData) => call<T>(method, path, { data, timeout: UPLOAD_TIMEOUT }),
+    delete: <T>(path: string, params?: object) => call<T>('delete', path, { params }),
+    file: async (path: string, signal?: AbortSignal) => (await request('get', path, { signal, responseType: 'blob', timeout: UPLOAD_TIMEOUT })).data as Blob,
   }
 }
 

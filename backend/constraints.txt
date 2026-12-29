@@ -14,13 +14,15 @@ MarkupSafe==3.0.4
 numpy==2.5.5
 opentelemetry-api==1.46.2
 pandas==3.1.2
-psycopg==3.3.11
+pillow==13.0.0
 psycopg-binary==3.3.11
-pydantic==2.14.4
+psycopg==3.3.11
 pydantic-settings==2.16.4
+pydantic==2.14.4
 pydantic_core==2.50.5
 python-dateutil==4.0.0
 python-dotenv==1.2.5
+python-multipart==0.0.37
 PyYAML==6.0.5
 SQLAlchemy==2.1.10
 starlette==1.11.2

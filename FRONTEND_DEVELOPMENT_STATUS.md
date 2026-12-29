@@ -1,6 +1,6 @@
 # Frontend development status
 
-Last updated: 27 December 2026.
+Last updated: 29 December 2026.
 
 | Phase | Scope | Status |
 |---|---|---|
@@ -15,7 +15,12 @@ Last updated: 27 December 2026.
 
 Merged into `main`: phase 3 in `a6b4f12` (pull request 1), phase 4 in `64ba801` (pull request 2), phase 5 in `89b3d98` (pull request 3), phases 6–8 in `740f161` (pull request 4).
 
-## Latest full run
+## Reported repayments (branch `feat/upi-repayment-evidence`)
+
+29 December 2026. **Not merged, not deployed and not tested on the live site.** My Repayments in the Worker App, with optional reading of receipts, and Payment
+Review in the Lender Dashboard. Original tests: 26 unit, 137 browser and 7 hosted-demo tests pass. New tests: 39 unit and 14 browser tests pass.
+
+## Latest full run before that
 
 Run on `feat/phase-6-8-final-validation` with all of phase 8 in place. The merged `main` (`740f161`) has identical files.
 
@@ -28,7 +33,7 @@ Run on `feat/phase-6-8-final-validation` with all of phase 8 in place. The merge
 
 ## Hosting preparation
 
-Branch `feat/vercel-deployment-preparation`, 27 December 2026. **Not deployed.** A demo-access screen asks for the shared passcode when `VITE_DEMO_ACCESS_GATE=true` or
+Branch `feat/vercel-deployment-preparation`, 27 December 2026. Deployed since then. A demo-access screen asks for the shared passcode when `VITE_DEMO_ACCESS_GATE=true` or
 when the backend refuses a request. The passcode is kept for the browser tab only, and "Leave demo" removes it. Without these settings, nothing changes locally.
 
 All 137 browser tests and 22 unit tests above still pass, plus 4 unit tests and 7 browser tests against a backend in production mode (`npm run e2e:access`, part of
@@ -42,7 +47,7 @@ All 137 browser tests and 22 unit tests above still pass, plus 4 unit tests and 
 - **Demo data.** `backend/scripts/demo_data.py` adds missing profiles, or resets the seven synthetic ones when the database is named. It never touches
   other workers and refuses to run in production. No calculation, endpoint or table changed.
 - **Charts.** The monthly charts described only their title to screen readers. They now include the amounts.
-- **Guides.** `DEMO_GUIDE.md` and `DEPLOYMENT_GUIDE.md` are new, and the README is complete. Nothing has been deployed.
+- **Guides.** `DEMO_GUIDE.md` and `DEPLOYMENT_GUIDE.md` are new, and the README is complete. The deployment came later.
 
 ## Phase 7
 

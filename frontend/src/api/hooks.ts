@@ -111,3 +111,37 @@ export const useStressRun = (body: For<T.StressRequest> | null) => useCalculatio
 export const useSimulation = (body: For<T.TwinRequest>) => useCalculation<For<T.TwinRequest>, T.Twin>('/digital-twin/simulate', body)
 export const useRepaymentPlan = (body: For<T.RepaymentRequest>) => useCalculation<For<T.RepaymentRequest>, T.Repayment>('/repayment/options', body)
 export const useFairness = (workerIds: string[]) => useCalculation<{ worker_ids: string[] }, T.Fairness>('/fairness/check', workerIds.length ? { worker_ids: workerIds } : null)
+
+// --- Repayments reported by workers. Kept apart from bank records, and no calculation reads them. ---
+
+export const useRepayments = (params: { worker_id?: string; status?: T.ReportedStatus; limit?: number; offset?: number }) => useGet<T.ReportedList>('/repayments', params)
+export const useRepayment = (id: string) => useGet<T.ReportedDetail>(`/repayments/${id}`)
+
+/** The receipt image. It needs the same headers as every other request, so it cannot simply be an image address. */
+export function useReceipt(id: string, version: number) {
+  const api = useApi()
+  const who = api.session.role === 'worker' ? api.session.workerId : 'lender'
+  return useQuery({ queryKey: [who, `/repayments/${id}/evidence`, version], queryFn: ({ signal }) => api.file(`/repayments/${id}/evidence`, signal), staleTime: Infinity, gcTime: 0 })
+}
+
+/** A change to a repayment refreshes repayments only: nothing else depends on them. */
+function useRepaymentChange<V, D>(change: (api: ApiClient, v: V) => Promise<D>, evenAfterFailure = true) {
+  const api = useApi()
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: (v: V) => change(api, v),
+    onSettled: (_, error) => (error && !evenAfterFailure ? undefined : cache.invalidateQueries({ predicate: ({ queryKey }) => String(queryKey[1]).startsWith('/repayments') && !String(queryKey[1]).endsWith('/evidence') })),
+  })
+}
+
+export const useSaveRepayment = () =>
+  useRepaymentChange((api, { id, details, receipt }: { id?: string; details: T.ReportedDetails & { version?: number; remove_evidence?: boolean }; receipt: File | null }) => {
+    const form = new FormData()
+    form.append('details', JSON.stringify(details))
+    if (receipt) form.append('receipt', receipt)
+    return api.upload<T.ReportedDetail>(id ? 'put' : 'post', id ? `/repayments/${id}` : '/repayments', form)
+  })
+export const useDeleteRepayment = () => useRepaymentChange((api, { id, version }: { id: string; version: number }) => api.delete(`/repayments/${id}`, { version }))
+export const useReview = (id: string) =>
+  useRepaymentChange((api, r: { action: 'verify'; body: T.VerifyRequest } | { action: 'reject'; body: T.RejectRequest }) => api.post<T.ReportedDetail>(`/repayments/${id}/${r.action}`, r.body),
+    false) // details that changed meanwhile must not be swapped in unnoticed while someone is deciding

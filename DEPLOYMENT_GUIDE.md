@@ -2,8 +2,8 @@
 
 How to host the FlexiCredit demonstration for ₹0 a month on **Vercel Hobby** (website), **Render Free** (API) and **Neon Free** (database).
 
-> **Status: prepared, not deployed.** No account, service or database has been created. The settings were rehearsed on a development computer
-> only: they have not yet run on Vercel, Render or Neon.
+> **Status, 29 December 2026:** the original prototype is deployed on Vercel, Render and Neon. **My Repayments and Payment Review are not**: they and
+> migration `0002` were tested on a development computer only. See [Adding My Repayments to the running site](#adding-my-repayments-to-the-running-site).
 
 > **Synthetic data only.** The site is protected by one shared demonstration passcode. That is **not production authentication**: everybody who has it
 > can choose any role or worker id, and can save assessments and add records. There is no live bank, Account Aggregator or credit bureau connection.
@@ -172,7 +172,7 @@ If you prefer **New → Web Service** to a Blueprint, copy the values from `rend
 
 - **Update.** Vercel publishes each push to `main` by itself. Render waits for **Manual Deploy**, so that a push cannot restart the API during a demonstration.
 - **Go back.** Vercel: open an earlier deployment and choose **Instant Rollback**. Render: open **Events** and choose **Rollback** on an earlier deploy.
-- **A new migration.** Back up first, run `alembic upgrade head` from your computer as the owner, and run the `GRANT` lines again. Only then deploy. Render also runs
+- **A new migration.** Back up first, run `alembic upgrade head` from your computer as the owner, and give the restricted role its rights on new tables. Only then deploy. Render also runs
   this command when it starts, but only as a check: its role cannot change tables. Never use `alembic downgrade` to go back, because it deletes tables.
 - **Backup**, with the owner's connection string as Neon shows it. Keep the file outside the project:
 
@@ -181,6 +181,55 @@ If you prefer **New → Web Service** to a Blueprint, copy the values from `rend
   ```
 
 - **Reset the profiles.** First check the address and make a backup, as above. Then, with the owner's address set as in step 1: `python scripts/demo_data.py --reset flexicredit`.
+
+## Adding My Repayments to the running site
+
+> **Warning: the Neon migration (step 3) and the Render deployment (step 4) belong together.** Once Neon is migrated, the old API cannot restart. If the new API
+> starts first with the restricted role, it cannot start either, because that role cannot create tables.
+
+Migration `0002` adds three tables and changes no existing one. No setting changes, and it stays free. Do these steps together, not during a demonstration:
+Vercel publishes at the merge, so until step 4 only the two new screens show an error. Everything else keeps working.
+
+1. **Back up** Neon with the command above.
+2. **Merge** the pull request. Vercel publishes `main` by itself.
+3. **Migrate Neon** from your computer, on the updated `main`. The third command asks for the owner's address, in the form used in step 1 of the setup
+   (starting with `postgresql+psycopg://`), so that it is not kept in the command history:
+
+   ```powershell
+   cd C:\dev\flexicredit\backend; git switch main; git pull
+   ```
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt -c constraints.txt
+   ```
+
+   ```powershell
+   $env:DATABASE_URL = Read-Host "Neon owner address"
+   ```
+
+   ```powershell
+   .\.venv\Scripts\alembic.exe upgrade head
+   ```
+
+   ```powershell
+   .\.venv\Scripts\alembic.exe current
+   ```
+
+   The last command must print `0002 (head)`. Then clear the address:
+
+   ```powershell
+   Remove-Item Env:DATABASE_URL
+   ```
+
+   The migration gives `flexicredit_app` its rights itself. Do **not** run the `GRANT` lines from the setup again: they would let the API rewrite the review history.
+4. **Render, straight away:** Manual Deploy → **Deploy latest commit**. Between steps 3 and 4 the old API cannot restart, for example after sleeping,
+   because it does not know migration `0002`.
+5. **Check** on the live site: open Ravi and compare his maximum EMI (₹4,500), add a repayment with a sample image, reload, open it in Payment Review and reject it.
+   Render's log shows no error.
+
+**Going back.** Vercel: Instant Rollback. Render: a rollback alone fails with "Can't locate revision identified by '0002'". First set the Start Command to
+`uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT --proxy-headers`, then roll back. The old version works with the new tables in place (tested
+locally). Do not downgrade: that deletes the reported repayments.
 
 ## After the event
 
@@ -211,7 +260,8 @@ If you prefer **New → Web Service** to a Blueprint, copy the values from `rend
 | Sign-in | Real authentication for workers and lenders. The backend must take the role and worker id from a verified session, not from headers (`backend/app/api/deps.py`) |
 | Access | Which lender may see which applicant, with the worker's recorded and revocable consent |
 | Personal data | Encryption, retention and deletion rules, access logs, and a review under India's data protection law |
-| API | Rate limits, including on wrong passcodes, and request size limits |
+| API | Rate limits, including on wrong passcodes, and size limits for every request (today only for receipts) |
+| Reported repayments | Reviewers' real identities, confirmation from a payment provider, and rules for how long receipts are kept |
 | Data sources | Real Account Aggregator and bank connections. Today's feeds are simulated |
 | Model | Calibrating limits on real outcomes, and a wider fairness review |
 | Operations | Monitoring, load testing and a security test |

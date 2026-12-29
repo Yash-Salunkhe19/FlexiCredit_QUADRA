@@ -33,3 +33,18 @@ it('reports an unreachable service and malformed replies instead of inventing da
   await expect(createClient({ role: 'lender' }, http('offline')).get('/x')).rejects.toMatchObject({ code: 'offline' })
   await expect(createClient({ role: 'lender' }, http({ status: 200, data: '<html>' })).get('/x')).rejects.toMatchObject({ code: 'bad_reply' })
 })
+it('sends a form with its receipt, and returns a stored receipt as a file', async () => {
+  const seen: InternalAxiosRequestConfig[] = []
+  const form = new FormData()
+  form.append('receipt', new File(['x'], 'r.png'))
+  expect(await createClient({ role: 'worker', workerId: 'ravi' }, http({ status: 201, data: { success: true, data: 1 } }, seen)).upload('post', '/repayments', form)).toBe(1)
+  expect(seen[0]!.data).toBe(form)
+  const picture = new Blob(['x'])
+  expect(await createClient({ role: 'lender' }, http({ status: 200, data: picture })).file('/repayments/1/evidence')).toBe(picture)
+})
+it('explains why a file could not be fetched', async () => {
+  const body = { success: false, data: null, error: { code: 'not_found', message: 'No image.', details: [] } }
+  const text = async () => JSON.stringify(body)
+  const reply = Object.assign(new Blob(['x']), { text })
+  await expect(createClient({ role: 'lender' }, http({ status: 404, data: reply })).file('/x')).rejects.toMatchObject({ code: 'not_found', message: 'No image.' })
+})
