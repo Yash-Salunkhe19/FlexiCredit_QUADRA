@@ -38,12 +38,14 @@ holds up in a bad month before anyone commits to it.
 - What if…?: a Digital Twin for lower income, days without work and sudden costs
 - Repayment planner: durations, instalments and repayment days compared
 - Insights: alerts, suggestions and a financial cushion score with its reasons
+- My Repayments: report a UPI, bank or cash repayment with an optional receipt, and follow its review
 
 **Lender Dashboard**
 - Overview, applicant list and full applicant profile
 - Income Intelligence, Affordability Assessment and Stress Testing (normal, lean and severe months)
 - Financial Digital Twin and Repayment Planner
 - Explainability: saved assessments with data used, reasons, risks and recommendations
+- Payment Review: check reported repayments against an independent source, then verify or reject them
 - Fairness Lab: does the job label alone change a result?
 
 ## Architecture
@@ -55,6 +57,18 @@ Lender Dashboard (desktop) ────┘
 ```
 
 Both interfaces use one engine. All financial calculations happen in the backend; the frontend only displays them.
+
+### Three kinds of payment information, kept apart
+
+| Kind | Where | Used in calculations? |
+|---|---|---|
+| Synthetic bank records, in the style of Account Aggregator data | `transactions` | Yes |
+| Repayments a worker reports, with or without a receipt: **unverified** | `repayment_submissions`, status `pending_review` | No |
+| Reported repayments a reviewer confirmed with evidence that does not come from the worker | Same table, status `verified`, with the source checked | No |
+
+A receipt can be edited, so it never verifies a payment, and the backend has no option to use it for that. The reviewer's name is typed in: without
+a sign-in, the demo cannot prove who reviewed something. Reading a receipt (Tesseract.js, on the worker's own device) is optional and can be wrong,
+so the worker confirms every detail, and typing them in always works.
 
 **Backend:** Python 3.13, FastAPI, PostgreSQL 19, SQLAlchemy 2, Alembic, Pydantic 2, pandas, NumPy, pytest.
 **Frontend:** React 19, TypeScript, Vite, Tailwind CSS 4, React Router, TanStack Query, Axios, Recharts, Lucide, Vitest, Playwright.
@@ -188,6 +202,7 @@ Details: `FRONTEND_DEVELOPMENT_STATUS.md`.
 ## Known limitations
 
 - No real authentication. The role headers only select a demo view, and the hosted demo's passcode is shared by everyone, so do not load personal data.
+- Reported repayments: the reviewer's identity is self-declared. Text is read from receipts in English only and often misses the amount.
 - No live bank, Account Aggregator or credit bureau connection. All feeds are simulated.
 - P25 describes past earnings and does not predict income. Resilience weights and alert limits are not calibrated.
 - The fairness check covers only the worker-category label and does not certify the system as unbiased.
