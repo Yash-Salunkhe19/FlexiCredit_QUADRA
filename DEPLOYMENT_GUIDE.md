@@ -2,8 +2,8 @@
 
 How to host the FlexiCredit demonstration for ₹0 a month on **Vercel Hobby** (website), **Render Free** (API) and **Neon Free** (database).
 
-> **Status: prepared, not deployed.** No account, service or database has been created. The settings were rehearsed on a development computer
-> only: they have not yet run on Vercel, Render or Neon.
+> **Status, 29 December 2026:** the original prototype is deployed on Vercel, Render and Neon. **My Repayments and Payment Review are not**: they and
+> migration `0002` were tested on a development computer only. See [Adding My Repayments to the running site](#adding-my-repayments-to-the-running-site).
 
 > **Synthetic data only.** The site is protected by one shared demonstration passcode. That is **not production authentication**: everybody who has it
 > can choose any role or worker id, and can save assessments and add records. There is no live bank, Account Aggregator or credit bureau connection.
@@ -183,6 +183,9 @@ If you prefer **New → Web Service** to a Blueprint, copy the values from `rend
 - **Reset the profiles.** First check the address and make a backup, as above. Then, with the owner's address set as in step 1: `python scripts/demo_data.py --reset flexicredit`.
 
 ## Adding My Repayments to the running site
+
+> **Warning: the Neon migration (step 3) and the Render deployment (step 4) belong together.** Once Neon is migrated, the old API cannot restart. If the new API
+> starts first with the restricted role, it cannot start either, because that role cannot create tables.
 
 Migration `0002` adds three tables and changes no existing one. No setting changes, and it stays free. Do these steps together, not during a demonstration:
 Vercel publishes at the merge, so until step 4 only the two new screens show an error. Everything else keeps working.
