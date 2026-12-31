@@ -27,7 +27,7 @@ It helps workers understand what they can sustainably repay while providing lend
 | | Link | Good to know |
 |---|---|---|
 | **Live application** | https://flexi-credit-quadra.vercel.app/ | Choose the Worker Application or the Lender Dashboard on the first page. Asks for the demo passcode |
-| **Demo video** | **[INSERT FINAL INCURSION DEMO VIDEO URL]** | To be added by Team QUADRA before submission |
+| Demo video | [Watch project demo](https://youtu.be/-EB-ceAfKSA) | Demonstration by Team QUADRA |
 | **Backend** | https://flexicredit-api.onrender.com | API only, so its main page answers "access denied". Check it with the [health page](https://flexicredit-api.onrender.com/api/v1/health) |
 | **Walkthrough** | [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) | Every screen, with the amounts to expect |
 | **Evidence** | [docs/FINAL_SYSTEM_VERIFICATION_REPORT.md](docs/FINAL_SYSTEM_VERIFICATION_REPORT.md) | What was tested, when, and what was not |
