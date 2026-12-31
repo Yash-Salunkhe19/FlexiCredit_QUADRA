@@ -1,9 +1,10 @@
 /// <reference types="vitest/config" />
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { cpSync, mkdirSync, readFileSync } from 'node:fs'
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { defineConfig } from 'vite'
+import { gunzipSync } from 'node:zlib'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 // The backend's default CORS_ORIGINS allows localhost:5173, so both dev and preview use it.
 const server = { port: 5173, strictPort: true, host: 'localhost' }
@@ -25,11 +26,32 @@ function copyOcrFiles() {
 }
 if (!process.env.VITEST) copyOcrFiles()
 
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  define: { __OCR_FOLDER__: JSON.stringify(`/${OCR}`) },
+/** `--mode android`: the files Capacitor puts in the app. They call the hosted backend and always ask for the passcode. */
+function android(): Plugin {
+  let out = 'dist'
+  return {
+    name: 'flexicredit-android',
+    apply: 'build',
+    configResolved(config) {
+      out = config.build.outDir
+      const env = loadEnv('android', config.envDir || process.cwd(), 'VITE_')
+      if (env.VITE_DEMO_ACCESS_GATE !== 'true' || !/^https:\/\/|^http:\/\/127\.0\.0\.1:/.test(env.VITE_API_BASE_URL ?? ''))
+        throw new Error('The Android build needs VITE_API_BASE_URL (https) and VITE_DEMO_ACCESS_GATE=true. Copy .env.android.example to .env.android.')
+    },
+    // Android's packaging unpacks .gz files and drops the ending, so the language file is delivered unpacked.
+    closeBundle() {
+      const file = `${out}/${OCR}/eng.traineddata`
+      writeFileSync(file, gunzipSync(readFileSync(`${file}.gz`)))
+      rmSync(`${file}.gz`)
+    },
+  }
+}
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), tailwindcss(), mode === 'android' && android()],
+  define: { __OCR_FOLDER__: JSON.stringify(`/${OCR}`), __OCR_GZIP__: JSON.stringify(mode !== 'android') },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server,
   preview: server,
   test: { environment: 'jsdom', pool: 'threads', isolate: false, include: ['src/**/*.test.{ts,tsx}'], setupFiles: ['src/test/setup.ts'] },
-})
+}))

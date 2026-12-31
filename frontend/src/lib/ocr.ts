@@ -2,6 +2,7 @@ import type { Bbox, Page, Worker } from 'tesseract.js'
 import { afterRupeeSign, findAmount, parseReceipt, type ReceiptDetails } from './receipt'
 
 declare const __OCR_FOLDER__: string
+declare const __OCR_GZIP__: boolean
 const LIMIT = 120_000
 
 /** A plain grey picture of a sensible size, dark text on light: easier to read and lighter on a cheap phone. */
@@ -71,7 +72,7 @@ export async function readReceipt(image: Blob, today: string, onProgress: (share
   const work = async () => {
     const [{ createWorker, OEM }, canvas] = await Promise.all([import('tesseract.js'), prepare(image)])
     const worker = await createWorker('eng', OEM.LSTM_ONLY, {
-      workerPath: `${__OCR_FOLDER__}/worker.min.js`, corePath: __OCR_FOLDER__, langPath: __OCR_FOLDER__, workerBlobURL: false, cacheMethod: 'none',
+      workerPath: `${__OCR_FOLDER__}/worker.min.js`, corePath: __OCR_FOLDER__, langPath: __OCR_FOLDER__, gzip: __OCR_GZIP__, workerBlobURL: false, cacheMethod: 'none',
       logger: (m) => { if (!over && m.status === 'recognizing text') onProgress(m.progress) },
       errorHandler: () => {}, // the promise below fails as well
     })

@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import { FlaskConical } from 'lucide-react'
 import { useCleaning, useIncome, useProfile } from '@/api/hooks'
 import { Notice } from '@/components/ui'
@@ -93,8 +94,9 @@ export function Profile() {
           <Panel title={t.repay.title}><p className="mb-3 leading-relaxed text-muted">{t.repay.homeText}</p><Go quiet to="/worker/repayments">{t.repay.open}</Go></Panel>
           <Panel title={t.profile.demoTitle}>
             <Notice tone="neutral">{t.profile.demoText}</Notice>
-            <p className="my-4 leading-relaxed">{t.profile.own}</p>
-            <Go to="/">{t.profile.change}</Go>
+            <p className="mt-4 leading-relaxed">{t.profile.own}</p>
+            {/* The Android app has one demo profile, so there is nothing to choose. */}
+            {!Capacitor.isNativePlatform() && <div className="mt-4"><Go to="/">{t.profile.change}</Go></div>}
           </Panel>
         </div>
       </div>

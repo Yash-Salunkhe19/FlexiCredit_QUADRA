@@ -76,11 +76,13 @@ for (const id of ['ravi', 'fatima']) {
     const suggested = await text(page, 'plan-duration')
     const rows = await page.getByRole('region', { name: 'Durations compared' }).locator('tbody tr').allInnerTexts()
     const days = await page.locator('li').filter({ hasText: /^Day \d+/ }).allInnerTexts()
+    // A reply is read a moment after the screen shows it, so wait for each one before comparing.
+    await expect.poll(() => plan() !== undefined, 'the lender reply was read').toBe(true)
     const lenderPlan = plan()
 
     await page.goto('/worker/planner')
     await expect(page.getByTestId('plan-duration')).toHaveText(suggested)
-    expect(plan()).not.toBe(lenderPlan)
+    await expect.poll(() => plan() !== lenderPlan, 'the worker reply was read').toBe(true)
     expect(plan(), 'the engine returned the same plan to both').toEqual(lenderPlan)
     expect(rows).toHaveLength(4)
     for (const row of rows) {
