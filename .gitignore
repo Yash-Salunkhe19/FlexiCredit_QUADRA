@@ -11,6 +11,10 @@ pgpass.conf
 credentials*.json
 secrets*.json
 service-account*.json
+google-services.json
+keystore.properties
+key.properties
+signing.properties
 
 # Python
 venv/
@@ -50,6 +54,11 @@ backups/
 *backup*.sql
 *dump*.sql
 
+# Other local databases
+*.sqlite
+*.sqlite3
+*.db
+
 # Logs and temporary files
 *.log
 logs/
@@ -75,5 +84,16 @@ frontend/android/gradle/gradle-daemon-jvm.properties
 *.jks
 *.keystore
 
-# Android release artifacts
+# Android build output and signing. Share the APK through a GitHub Release, not in Git
+*.apk
+*.aab
+*.ap_
+*.dex
+*.idsig
+output-metadata.json
+mapping.txt
+.cxx/
+.externalNativeBuild/
+captures/
+*.hprof
 frontend/android/app/release/

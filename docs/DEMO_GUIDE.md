@@ -5,7 +5,7 @@
 This guide follows one synthetic gig worker, Ravi, through the Worker Application and then the Lender Dashboard. The full journey takes about 8 minutes, and a
 [3–5 minute version](#7-short-version-35-minutes) is included.
 
-Everything shown is synthetic. The browser test `frontend/e2e/phase8-journey.spec.ts` follows the main Ravi journey, so its key amounts are checked automatically. Repayment reporting
+Everything shown is synthetic. For a quick look first, see the [screenshots](../README.md#see-it-working). The browser test `frontend/e2e/phase8-journey.spec.ts` follows the main Ravi journey, so its key amounts are checked automatically. Repayment reporting
 and review have their own tests.
 
 **Contents:**
@@ -26,7 +26,7 @@ and review have their own tests.
 |---|---|
 | **Hosted demo** | A current browser, an internet connection and the demo passcode |
 | **Android app** | A phone with Android 8.0 or newer, the FlexiCredit APK, an internet connection and the demo passcode |
-| **Local demo**, a good backup | The project installed as described in [README.md](README.md#11-local-development). No passcode is needed |
+| **Local demo**, a good backup | The project installed as described in [README](../README.md#run-it-locally). No passcode is needed |
 
 ### Before a hosted demonstration
 
@@ -115,7 +115,7 @@ Open `ravi`, show the Hindi screen briefly, then choose English at the top.
 | 2 | **Income** `/worker/income` | Open **Income** | Average ₹29,000, careful estimate ₹25,500, lowest ₹18,500, highest ₹41,500 | "The average hides the weak months" |
 | 3 | **Readiness** `/worker/readiness` | Home → **See how this is worked out** | 25,500 − 15,000 − 3,500 − 2,500 = ₹4,500. The planned ₹3,800 leaves ₹700 | "Every step is visible" |
 | 4 | **Simulator** `/worker/simulator` | Enter 20% lower income and 3 days without work, for every month | Income ₹20,523.08, ₹1,776.92 short, maximum EMI ₹0 | "He sees the risk before he borrows. Nothing is saved" |
-| 5 | **Planner** `/worker/planner` | **Compare repayment options**, then choose 24 months | 12 months: ₹3,800 EMI, ₹5,413.70 interest. 24 months: ₹2,124.69 EMI, ₹10,806.26 interest | "A lower EMI costs more overall" |
+| 5 | **Planner** `/worker/planner` | Readiness → **Compare repayment options**, then choose 24 months | 12 months: ₹3,800 EMI, ₹5,413.70 interest. 24 months: ₹2,124.69 EMI, ₹10,806.26 interest | "A lower EMI costs more overall" |
 | 6 | **Insights** `/worker/insights` | Open **Insights** | "Savings are low", and a cushion of 26.4 out of 100 | "A reason and a next step, not just a warning" |
 | 7 | **Language** | Switch to Hindi or Marathi | The words change. The amounts do not | "Explanations people can read" |
 
@@ -178,6 +178,8 @@ From the worker's app: **Profile** → **Choose another demo profile** → **Ope
 | 8 | **Payment Review** `/lender/payments` | Reported repayments and their status | See [section 5](#5-repayment-submission-and-lender-review) |
 | 9 | **Fairness Lab** `/lender/fairness` | 7 profiles checked, 0 changed | "The job label alone does not change these results. This does not certify the system as unbiased" |
 
+Unusual changes are flagged by the **Emergency Shock Detector**. It has no page of its own: its alerts appear on the worker's **Home** and **Insights** screens, and behind the bell in the lender's top bar.
+
 **If there is time:** `imran` has only four months of records, so the system asks for more data instead of guessing. `arjun` averages ₹34,000, but his irregular months leave no room for an EMI.
 
 ## 7. Short version (3–5 minutes)
@@ -212,6 +214,12 @@ For 3 minutes, leave out Readiness, Fairness Lab and Payment Review.
 | Is it secure enough for real use? | Not yet. The passcode is shared and roles are chosen, so real sign-in is needed before real data |
 | Who checked the translations? | No fluent speaker has reviewed them yet |
 | What is the social impact? | The potential is clear, but it has not been measured. A pilot is needed |
+
+### Known limits of this demonstration
+
+- The hosted demo is shared, so other visitors can add assessments and reported repayments. Amounts in Ravi's profile do not change because of them.
+- For `suresh`, two chart labels overlap in the Digital Twin. For `imran`, the Stress Testing message mentions missing records, although the reason is too few months. Ravi's journey is not affected.
+- What was and was not tested is listed in the [verification report](FINAL_SYSTEM_VERIFICATION_REPORT.md).
 
 ## 9. Troubleshooting
 

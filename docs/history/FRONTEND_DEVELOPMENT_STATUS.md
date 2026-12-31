@@ -1,5 +1,8 @@
 # Frontend development status
 
+> **Historical, 29 December 2026.** Repayment reporting has since been merged and deployed. For the current state see the [README](../../README.md) and the
+> [verification report](../FINAL_SYSTEM_VERIFICATION_REPORT.md).
+
 Last updated: 29 December 2026.
 
 | Phase | Scope | Status |

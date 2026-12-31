@@ -2,6 +2,8 @@
 
 **FlexiCredit · INCURSION 2027 · FZ-4 Financial Inclusion · Team QUADRA**
 
+> **Latest results:** see the [addendum of 31 December 2026](#addendum-31-december-2026). The sections before it are the original audit, kept unchanged as historical evidence.
+
 ## Verification Status Definitions
 
 - **PASS:** Verified successfully with supporting evidence.
@@ -378,3 +380,53 @@ The prototype's key differentiator is its use of AA-style synthetic financial in
 **Current limitations remain:** no live Account Aggregator or bank connectivity, no production-grade authentication, limited accessibility validation with real users, occasional performance pauses under heavy testing, and several minor display defects.
 
 These limitations are disclosed to distinguish demonstrated prototype functionality from future production integration requirements.
+
+---
+
+## Addendum: 31 December 2026
+
+This addendum records checks made while the repository was prepared for submission. Application code was not changed. The code tested is commit `693a248`.
+One browser test was corrected before the third full run, as described below.
+Its results are separate from the audit above, and the totals should not be added together.
+
+### Automated tests
+
+| Suite | Passed | Failed | Status |
+|---|---:|---:|---|
+| Backend (16 files) | 311 of 311 | 0 | PASS |
+| Frontend unit (8 files) | 65 of 65 | 0 | PASS |
+| TypeScript | No errors | 0 | PASS |
+| Browser, first full run | 147 of 151 | 4 | WARNING |
+| Browser, second full run | 150 of 151 | 1 | WARNING |
+| Browser, third full run, after the test correction | 151 of 151 | 0 | PASS |
+| Hosted-demo passcode flow, local copy | 7 of 7 | 0 | PASS |
+| Android web build in a desktop browser | 5 of 5 | 0 | PASS |
+
+The first two full runs were **not completely clean**. The third, with one test corrected, passed completely (exit code 0, 8.4 minutes).
+
+### Browser test failures and their causes
+
+| Failure | What happened | Finding |
+|---|---|---|
+| First run: three tests in `phase2-applicants.spec.ts` and one in `phase4-screens.spec.ts` | Content did not appear within 15 seconds | Other heavy work was running on the same computer. Both files passed when run alone (10 of 10), and all four tests passed in the second full run. Overload is the likely cause, but was not proven |
+| Second run: `phase6-consistency.spec.ts`, repayment options for `fatima` | The check on line 83 ran before the test had stored the second reply | Intermittent weakness in the test. The worker screen already showed the same suggested duration as the lender screen |
+
+The second failure was examined further. The unchanged test was repeated 20 times: 18 passed, one failed on line 83 and one timed out while loading the first page.
+
+**Correction.** The test now waits until each of the two replies has been read before it compares them. Every comparison is as strict as before, and only
+`frontend/e2e/phase6-consistency.spec.ts` was changed. The corrected test then passed 40 of 40 repeated runs, and the third full run followed.
+Page-load timeouts can still happen on a computer that is short of memory or processor time.
+
+### Other checks
+
+| Check | Result | Status |
+|---|---|---|
+| README setup in a fresh clone | Packages installed, tables created, 7 profiles and 844 transactions loaded. The API and the website started | PASS |
+| README Android steps in the same clone | Debug APK built. It was not installed on a phone during these checks | PASS, build only |
+| Hosted website and API health page | Both answered. The API took about 42 seconds to wake | PASS |
+| Hosted repayment workflow | Tested by hand by the team with demo data. It does not prove bank settlement | PASS, manual |
+| Signed Android release app | Installed and opened on a physical phone by the team. Not every feature was tested | PASS, limited |
+| Secret scan | No credentials found by pattern search in the 41 commits reachable from the local and remote branches | PASS, limited |
+
+**Not tested:** many users at once, the full browser suite against the hosted site, a penetration test, and screen readers with real users.
+The secret scan cannot rule out secrets in unusual formats or in history that is no longer reachable.

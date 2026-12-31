@@ -1,333 +1,246 @@
-# FlexiCredit
+<div align="center">
 
-**Credit that adapts to how people earn.**
+<img src="docs/images/logo.svg" width="84" alt="FlexiCredit logo">
 
-FlexiCredit is an income-volatility-aware financial intelligence and affordability assessment platform for gig workers. It turns
-irregular earnings into a careful, stress-tested and fully explained estimate of what a person can repay, and shows the same evidence
-to the worker and the lender.
+# FLEXICREDIT
 
-| | |
+### Credit that adapts to how people earn.
+
+FlexiCredit is an income-aware financial affordability and resilience platform designed for gig workers and individuals with irregular income.
+It helps workers understand what they can sustainably repay while providing lenders with explainable financial insights.
+
+**INCURSION 2027** · **Financial Inclusion | FZ-4** · **Team QUADRA** · Vishwakarma Institute of Technology, Pune
+
+![React 19](https://img.shields.io/badge/React-19-102B46?logo=react&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Python_3.13-102B46?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-19-102B46?logo=postgresql&logoColor=white)
+![Capacitor 9](https://img.shields.io/badge/Android-Capacitor_9-102B46?logo=android&logoColor=white)
+
+[**Live application**](https://flexi-credit-quadra.vercel.app/) · [**Demo guide**](docs/DEMO_GUIDE.md) · [**Screenshots**](#see-it-working) · [**Run it locally**](#run-it-locally) · [**Verification report**](docs/FINAL_SYSTEM_VERIFICATION_REPORT.md)
+
+</div>
+
+![Lender Dashboard: Ravi's affordability assessment](docs/screenshots/lender-affordability.png)
+
+## Quick access
+
+| | Link | Good to know |
+|---|---|---|
+| **Live application** | https://flexi-credit-quadra.vercel.app/ | Choose the Worker Application or the Lender Dashboard on the first page. Asks for the demo passcode |
+| **Demo video** | **[INSERT FINAL INCURSION DEMO VIDEO URL]** | To be added by Team QUADRA before submission |
+| **Backend** | https://flexicredit-api.onrender.com | API only, so its main page answers "access denied". Check it with the [health page](https://flexicredit-api.onrender.com/api/v1/health) |
+| **Walkthrough** | [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) | Every screen, with the amounts to expect |
+| **Evidence** | [docs/FINAL_SYSTEM_VERIFICATION_REPORT.md](docs/FINAL_SYSTEM_VERIFICATION_REPORT.md) | What was tested, when, and what was not |
+
+> **Passcode:** available privately from Team QUADRA. It is not published here.
+>
+> **First visit:** the free backend sleeps when unused and can take about a minute to wake.
+
+## The problem
+
+Gig workers often earn through several platforms and cash work, and their income changes every month. Checks that assume a fixed salary say little about what
+they can safely repay.
+
+| | Challenge | Why it matters |
+|---|---|---|
+| 1 | **Income volatility** | A good month can be followed by a poor one |
+| 2 | **Fragmented income information** | Earnings are spread across platforms, bank records and cash |
+| 3 | **Limited formal credit history** | There may be no payslip or credit record to assess |
+| 4 | **Uncertain repayment capacity** | An EMI that suits an average month can fail in a weak one |
+
+> **How can we assess sustainable repayment capacity when income is irregular, financial data is fragmented and formal credit history is limited?**
+
+## Our solution
+
+### One financial intelligence engine. Two connected experiences.
+
+The same assessment answers two different questions. Neither application calculates its own figures, so both always show the same numbers.
+
+| **Worker Android Application** (also on the web) | **Lender Web Dashboard** |
 |---|---|
-| **Team** | QUADRA |
-| **College** | Vishwakarma Institute of Technology, Pune |
-| **Event** | INCURSION 2027 |
-| **Problem statement** | FZ-4 — Financial Inclusion |
-| **Stage** | Working prototype on synthetic data |
-| **Live demo** | [flexi-credit-quadra.vercel.app](https://flexi-credit-quadra.vercel.app) (needs the demo passcode, see [Live demo](#15-live-demo)) |
+| *"What can I safely repay?"* | *"What supports this assessment?"* |
+| **Financial Dashboard:** income, expenses, EMIs and savings | **Applicant Financial Assessment:** the full picture for each applicant |
+| **Income Analysis:** several sources, average and careful estimate | **Affordability Analysis:** maximum EMI, headroom and average-income comparison |
+| **Financial Readiness:** the affordability calculation, step by step | **Repayment Stress Analysis:** normal, lean and severe months |
+| **Financial Simulator:** "what if I earn less or cannot work?" | **Financial Digital Twin:** the same what-if engine, for the lender |
+| **Repayment Planner:** durations, instalments and dates compared | **Explainability Reports:** data used, reasons, risks and recommendations |
+| **Insights:** in-app alerts, suggestions and resilience score | **Fairness Lab:** does the worker-category label change a result? |
+| **My Repayments:** report a repayment, with optional receipt OCR | **Payment Review:** check reported repayments against independent evidence |
+| English, Hindi and Marathi | English, with explanations also in Hindi and Marathi |
 
-> **Decision support, not a lender.** FlexiCredit never approves or rejects a loan and gives no credit score. Its results are estimates, not
-> guarantees. All assessment data is synthetic.
+The **Emergency Shock Detector** has no screen of its own. It finds unusual changes, such as an income drop or a payout gap, and shows them as alerts inside the
+applications, mainly on the worker's Home and Insights screens.
 
-**Contents:**
-[1. Problem and solution](#1-problem-and-solution) ·
-[2. Key differentiators](#2-key-differentiators) ·
-[3. Two applications](#3-two-applications-one-engine) ·
-[4. Architecture](#4-system-architecture-and-data-flow) ·
-[5. FZ-4 capabilities](#5-the-five-mandatory-fz-4-capabilities) ·
-[6. Calculation method](#6-financial-calculation-methodology) ·
-[7. Advanced features](#7-advanced-features) ·
-[8. Technology](#8-technology-stack) ·
-[9. API](#9-backend-api-overview) ·
-[10. Data model](#10-database-and-data-model) ·
-[11. Local setup](#11-local-development) ·
-[12. Settings](#12-environment-variables) ·
-[13. Tests](#13-testing) ·
-[14. Android](#14-android-app) ·
-[15. Live demo](#15-live-demo) ·
-[16. Limitations and roadmap](#16-current-limitations-and-roadmap)
+## See it working
 
-## 1. Problem and solution
-
-**The problem.** Affordability checks usually assume a fixed monthly salary. Delivery partners, cab drivers, freelancers and daily-wage earners
-are paid by several platforms, on different days, in amounts that change every month. An average hides their weak months, so an EMI that looks
-affordable can fail when earnings drop. People without payslips may not be assessed fairly at all.
-
-**The solution.** FlexiCredit:
-
-1. **Combines** earnings from several sources and removes entries that are not income.
-2. **Measures** how much the income varies, and uses a conservative figure instead of the average.
-3. **Protects** essential expenses, existing EMIs and a cash buffer before any new repayment is considered.
-4. **Tests** the proposed EMI in a normal, a lean and a severe month.
-5. **Explains** every result in plain language, in English, Hindi and Marathi.
-
-## 2. Key differentiators
-
-| Differentiator | How it works in the prototype |
-|---|---|
-| **Built for irregular income** | Uses the 25th percentile of monthly net income (P25), not an average or a payslip |
-| **Tested against bad months** | Every assessment includes normal, lean and severe months |
-| **Transparent by design** | A deterministic, rule-based engine. Each figure can be traced to a formula, and each outcome comes with reasons |
-| **One source of truth** | Worker and lender see figures from the same engine. Neither interface calculates its own |
-| **Says "I don't know"** | With fewer than six usable months, it asks for more data instead of guessing |
-| **Useful before borrowing** | The worker can try a slow month or a sudden cost before taking on an EMI |
-| **Honest about evidence** | A payment screenshot never counts as proof. A reviewer must name an independent source |
-
-The financial engine is **not** an AI/ML credit-prediction model. The only machine-learning component is the bundled, third-party Tesseract.js, which
-reads text from receipt images and plays no part in any assessment.
-
-## 3. Two applications, one engine
+These are real screens of the application, running locally with synthetic profiles and sample repayments. The worker screens were captured in a phone-sized browser. The Android app packages the same screens.
 
 ### Worker Application
 
-Mobile first, in English, Hindi and Marathi. It runs in the browser and as an [Android app](#14-android-app).
-
-| Screen | Route | Purpose |
-|---|---|---|
-| Home | `/worker` | Latest month, expenses, EMIs, savings, alerts and the maximum EMI |
-| Income | `/worker/income` | Monthly trend, average, careful estimate, sources and records |
-| Readiness | `/worker/readiness` | How the maximum EMI is worked out, step by step |
-| Simulator | `/worker/simulator` | "What if…?" Lower income, days without work, sudden costs |
-| Planner | `/worker/planner` | Compare durations, instalments and repayment days |
-| Insights | `/worker/insights` | Alerts, suggestions and the resilience score with its reasons |
-| My Repayments | `/worker/repayments` | Report a repayment, attach a receipt and follow its review |
-| Profile | `/worker/profile` | Profile and language |
+| Dashboard | Income Analysis | Financial Readiness |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/worker-dashboard.png" width="250" alt="Worker dashboard with latest income, expenses, EMIs and savings"> | <img src="docs/screenshots/worker-income.png" width="250" alt="Twelve months of income with the average and the careful estimate"> | <img src="docs/screenshots/worker-readiness.png" width="250" alt="Step-by-step calculation of the 4,500 rupee maximum EMI"> |
+| Income, commitments and savings in one place | The average hides the weak months | Every step to ₹4,500 is visible |
+| **Financial Simulator** | **Repayment Planner** | **Insights** |
+| <img src="docs/screenshots/worker-simulator.png" width="250" alt="Simulator with 20 percent lower income"> | <img src="docs/screenshots/worker-planner.png" width="250" alt="Repayment durations compared"> | <img src="docs/screenshots/worker-insights.png" width="250" alt="Alert that savings are low, with a suggestion"> |
+| 20% less income leaves no room for a new EMI | A lower EMI can cost more overall | An alert, its reason and what may help |
 
 ### Lender Dashboard
 
-Made for larger screens, in English. Explanations can also be read in Hindi and Marathi.
+| Stress Analysis | Financial Digital Twin |
+|:---:|:---:|
+| <img src="docs/screenshots/lender-stress.png" width="430" alt="Normal, lean and severe months compared with the required buffer"> | <img src="docs/screenshots/lender-digital-twin.png" width="430" alt="Current and simulated results compared"> |
+| **Explainability Report** | **Fairness Lab** |
+| <img src="docs/screenshots/lender-explainability.png" width="430" alt="Assessment report with data used, risks and recommendations"> | <img src="docs/screenshots/lender-fairness.png" width="430" alt="Seven profiles checked with four category labels"> |
+| **Payment Review** | **Portfolio Overview** |
+| <img src="docs/screenshots/lender-payment-review.png" width="430" alt="Reported repayments waiting for review"> | <img src="docs/screenshots/lender-overview.png" width="430" alt="Latest assessments of all synthetic applicants"> |
 
-| Screen | Route | Purpose |
-|---|---|---|
-| Overview | `/lender` | Summary of all synthetic applicants |
-| Applicants, profile | `/lender/applicants`, `/lender/applicants/:id` | Find an applicant and see the full picture |
-| Income Intelligence | `/lender/income/:id` | Sources, variation, gaps and how P25 was reached |
-| Affordability Assessment | `/lender/affordability/:id` | Maximum EMI, headroom and the average-income comparison |
-| Stress Testing | `/lender/stress/:id` | Normal, lean and severe months against the buffer |
-| Financial Digital Twin | `/lender/twin/:id` | The same what-if engine the worker uses |
-| Repayment Planner | `/lender/repayment/:id` | Durations, interest and due dates compared |
-| Explainability | `/lender/explainability/:id` | Saved assessments with data used, reasons, risks and recommendations |
-| Payment Review | `/lender/payments` | Check reported repayments against an independent source |
-| Fairness Lab | `/lender/fairness` | Does the worker-category label alone change a result? |
+The Affordability Assessment is shown at the top of this page.
 
-## 4. System architecture and data flow
+## How FlexiCredit works
 
 ```mermaid
-flowchart LR
-    W["Worker Application<br/>web and Android"] -->|HTTPS, JSON| API
-    L["Lender Dashboard<br/>web"] -->|HTTPS, JSON| API
-    subgraph Backend["FastAPI backend"]
-        API["API layer<br/>validation, demo access"] --> S["Services<br/>load, calculate, save"]
-        S --> E["Financial Intelligence Engine<br/>pure functions"]
+flowchart TB
+    subgraph P["1 · Prepare the records"]
+        direction LR
+        A["Financial records<br/>platforms, bank, cash (synthetic)"] --> B["Ingestion and<br/>consolidation"] --> C["Cleaning and categorisation<br/>duplicates, own transfers, loans"]
     end
-    S <--> DB[("PostgreSQL")]
+    subgraph Q["2 · Calculate with fixed, visible rules"]
+        direction LR
+        D["Income and<br/>expense analysis"] --> E["Conservative<br/>income estimation"] --> F["Affordability<br/>engine"] --> G["Liquidity and<br/>stress analysis"]
+    end
+    subgraph R["3 · Explain to both sides"]
+        direction LR
+        H["Explainable<br/>financial assessment"] --> W["Worker Android<br/>Application"]
+        H --> L["Lender<br/>Dashboard"]
+    end
+    P --> Q --> R
 ```
 
-**From records to an explained result:**
+### Example: what can Ravi afford?
 
-```mermaid
-flowchart LR
-    A["Synthetic records<br/>platform, bank, AA-style, cash"] --> B["Cleaning<br/>duplicates, transfers, loans"]
-    B --> C["Monthly cash flow<br/>net of work costs"]
-    C --> D["Income analysis<br/>variation, P25"]
-    D --> F["Affordability<br/>maximum EMI"]
-    F --> G["Stress test<br/>normal, lean, severe"]
-    G --> H["Assessment<br/>outcome, reasons, risks"]
-    H --> I["Saved snapshot"]
-```
+Ravi is a synthetic delivery partner. All figures below are illustrative and do not describe a real customer.
 
-- **The engine is isolated.** `backend/app/engine/` has no database or HTTP code, so each calculation can be tested alone.
-- **Features reuse the same functions.** The Digital Twin, planner, alerts and fairness check call the engine above. A figure has one source.
-- **Money is exact.** Amounts use decimals and travel as text, so no paise are lost. The frontend only displays them.
-- **Assessments are snapshots.** A saved result keeps its inputs and engine version, and does not change later.
-
-### Three kinds of payment information, kept apart
-
-| Kind | Stored in | Used in calculations? |
-|---|---|---|
-| Synthetic financial records | `transactions` | Yes |
-| Repayments reported by a worker: **unverified** | `repayment_submissions`, status `pending_review` | No |
-| Reported repayments confirmed by a reviewer with independent evidence | Same table, status `verified` | No |
-
-### Folders
-
-```
-backend/
-  app/api/        HTTP routes            app/engine/   financial logic
-  app/services/   load, calculate, save  app/models/   tables      app/schemas/  request and response types
-  migrations/     Alembic migrations     scripts/      demo data, test runner      tests/
-frontend/
-  src/worker/     Worker Application     src/lender/   Lender Dashboard
-  src/api/        typed API client       src/lib/      formatting, receipt reading
-  e2e/            browser tests          android/      Capacitor Android project
-render.yaml, frontend/vercel.json        hosting settings, without secrets
-```
-
-## 5. The five mandatory FZ-4 capabilities
-
-All five are implemented and covered by automated tests.
-
-| # | Capability | What the prototype does | Engine | Tests (`backend/tests/`) |
-|---|---|---|---|---|
-| 1 | **Multi-source income consolidation** | Combines platform, bank, Account Aggregator-style and cash records. Detects duplicates across feeds; excludes own transfers, loans and failed payments | `cleaning.py`, `cashflow.py` | `test_phase3_cleaning.py` |
-| 2 | **Volatility and irregular patterns** | Measures variation, late payouts, dependence on one source, months without income, and seasonality from 24 months of records | `income.py` | `test_phase4_income.py` |
-| 3 | **Normal, lean and severe stress testing** | Tests the proposed EMI in three income scenarios and shows the distance from the buffer | `stress.py` | `test_phase6_stress.py` |
-| 4 | **Conservative affordability** | Works out the maximum EMI after essential expenses, existing EMIs and a cash buffer. An EMI found in the records but not declared is still counted | `affordability.py` | `test_phase5_affordability.py` |
-| 5 | **Explainable assessment** | Gives an outcome, reasons, risks and recommendations that are checked against the numbers | `assessment.py`, `messages.py` | `test_phase7_assessment.py` |
-
-The possible outcomes are *within capacity*, *conditional*, *outside capacity*, *no proposed EMI* and *more data needed*. None is a loan decision.
-
-## 6. Financial calculation methodology
-
-```
-Maximum affordable EMI = conservative income − essential expenses − existing EMIs − liquidity buffer
-Headroom               = maximum affordable EMI − proposed EMI
-```
-
-**Conservative income** is the 25th percentile (P25) of monthly net income: about three months in four were at or above it. It needs at least six usable
-months. If the formula gives less than zero, the maximum is ₹0 and the shortfall is shown separately.
-
-### Ravi's example
-
-Ravi is a synthetic delivery partner with two platforms and cash work. His 12 monthly net incomes range from ₹18,500 to ₹41,500.
-
-| Step | Amount |
+| Parameter | Value |
 |---|---:|
 | Average monthly income | ₹29,000 |
-| **Conservative income (P25)** | **₹25,500** |
-| − Essential expenses | ₹15,000 |
-| − Existing EMI | ₹3,500 |
-| − Liquidity buffer | ₹2,500 |
-| **= Maximum affordable EMI** | **₹4,500** |
-| Proposed EMI | ₹3,800 |
-| **Headroom** | **₹700** |
+| **Conservative income** | **₹25,500** |
+| Essential expenses | ₹15,000 |
+| Existing EMI | ₹3,500 |
+| Liquidity buffer | ₹2,500 |
+| **Maximum affordable new EMI** | **₹4,500** |
+| Example proposed EMI | ₹3,800 |
 
-### Stress test with the ₹3,800 EMI
+```text
+Maximum Affordable EMI = Conservative Income - Essential Expenses - Existing EMI - Liquidity Buffer
+                       = ₹25,500 - ₹15,000 - ₹3,500 - ₹2,500
+                       = ₹4,500
+```
 
-Each month must cover ₹24,800: expenses, both EMIs and the buffer.
+**Why conservative income?** It is the 25th percentile of his monthly income, so about three months in four were at or above it. The same formula with his average income
+would suggest ₹8,000, which relies on his better months.
 
-| Scenario | Monthly income | Against the buffer |
-|---|---:|---:|
-| Normal | ₹29,000 | +₹4,200 |
-| Lean | ₹22,000 | −₹2,800 |
-| Severe | ₹14,500 | −₹10,300 |
+**Then it is stress-tested.** With the ₹3,800 EMI, a normal month ends ₹4,200 above his buffer, a lean month ₹2,800 below it and a severe month ₹10,300 below it. The outcome is
+therefore *conditional*: the EMI fits, but he needs a plan for weak months. A shortfall is not a predicted default.
 
-**Outcome: conditional.** The EMI fits the careful estimate, but Ravi needs a plan for low-earning months. A minus is a shortfall against the buffer, not
-a predicted default. Ravi's scenario incomes are set in his profile. Workers without their own use 100%, 75% and 50% of average income.
+## Features and innovation
 
-### Why not simply use the average?
+**Core financial intelligence**
 
-> **₹8,000 is a maximum EMI, not an income.** It is what the same formula gives when average income replaces conservative income:
-> 29,000 − 15,000 − 3,500 − 2,500 = **₹8,000**, which is ₹3,500 more than FlexiCredit's ₹4,500.
+| Feature | Description |
+|---|---|
+| **Multi-source Income Analysis** | Consolidates income from several sources, and removes duplicates and money that is not income |
+| **Conservative Income Estimation** | Looks beyond average earnings. With fewer than six usable months, it asks for more data instead of guessing |
+| **Explainable Affordability Engine** | Calculates an affordable EMI after expenses, existing EMIs and a liquidity buffer |
+| **Three-Level Stress Simulation** | Tests normal, lean and severe months |
+| **Explainability** | Shows the data, reasons, risks and recommendations behind every assessment |
 
-To illustrate the difference, we applied each maximum EMI to Ravi's 12 synthetic months:
+**Additional innovations**
 
-| New EMI | Months below the ₹2,500 buffer |
-|---|---:|
-| ₹8,000, from average income | 6 of 12 |
-| ₹4,500, from conservative income | 2 of 12 |
+| Feature | Description |
+|---|---|
+| **Financial Digital Twin** | What-if simulation of lower income, days without work or extra costs. It saves nothing and predicts nothing |
+| **Emergency Shock Detector** | Five rules that flag unusual changes in the available records |
+| **Financial Resilience Score** | A view of financial cushion from 0 to 100. It is not a credit-bureau score |
+| **Adaptive Repayment Planning** | Compares repayment options against capacity. It never changes an active loan |
+| **Fairness Lab** | A limited check of whether the worker-category label alone changes a result |
+| **Receipt OCR** | Reads details from a submitted receipt with Tesseract.js. The worker checks them before sending |
 
-This is a worked example on the same months that produced the P25 figure. It is not a measured impact and not a prediction. The ₹8,000 comparison is a
-simplified baseline of our own, not any lender's actual method.
+### How this differs from a salary-led check
 
-## 7. Advanced features
-
-| Feature | What it does today | What it is not |
+| | Salary-led affordability check | FlexiCredit |
 |---|---|---|
-| **Financial Digital Twin** | Recalculates income, savings, maximum EMI and stress results for lower income, days without work, reduced payouts or extra costs. Saves nothing | A what-if simulator, not a predictive model |
-| **Emergency Shock Detector** | Five rules: income drop, expense spike, payout gap, low savings and negative cash flow, marked as warning or critical | Alerts and nudges appear in the app only: no push messages or SMS |
-| **Financial Resilience Score** | 0–100, from savings (40 points), stress results (40) and income stability (20), with the reason for each part. Ravi: 26.4, low | Not a credit score or a probability of default. The weights are our own choices |
-| **Adaptive repayment planning** | Compares durations, interest and repayment days, then suggests the shortest option that fits and the day that best follows his earnings | Suggests options only. It never changes an active loan |
-| **Plain-language explanations** | English, Hindi and Marathi, from fixed templates. The amounts are identical in each language | Not generated by an AI model, and not yet reviewed by fluent speakers |
-| **Fairness check** | Runs the same person through all four worker-category labels. Result: 7 synthetic profiles checked, 0 changed | Tests the category label only. It does not certify the system as unbiased |
+| **Income** | One fixed or average figure | Month-by-month pattern across sources |
+| **Weak months** | Easily hidden by the average | The starting point of the calculation |
+| **Tests** | One calculation | Normal, lean and severe months |
+| **Result** | Often a yes or no | A limit, with reasons and risks. The lender decides |
 
-**Example.** With 20% lower income and 3 days without work every month, Ravi's income becomes ₹20,523.08, he is ₹1,776.92 short each month, and his maximum
-EMI falls to ₹0.
+This compares approaches in general. It does not describe any particular lender's method.
 
-### Repayment reporting and review
+## System architecture
 
-1. The worker reports a UPI, bank or cash repayment and may attach a JPG, PNG or WEBP receipt of up to 5 MB.
-2. Tesseract.js can read the receipt **on the worker's own device**. The worker checks every detail before sending.
-3. The repayment starts as **Unverified – Awaiting Review**.
-4. A reviewer verifies it against an independent source (account statement, payment provider or recipient), or rejects it with a reason.
-5. Every change is kept in a history. No repayment status changes any financial result.
+```mermaid
+flowchart LR
+    WA["Worker Android app<br/>Capacitor"] -->|HTTPS| API
+    WW["Worker web app<br/>React"] -->|HTTPS| API
+    LD["Lender Dashboard<br/>React"] -->|HTTPS| API
+    subgraph BE["FastAPI backend"]
+        API["API<br/>validation, demo access"] --> SV["Services"]
+        SV --> EN["Financial intelligence engine<br/>rule-based"]
+    end
+    SV <--> DB[("PostgreSQL")]
+```
 
-## 8. Technology stack
+- **One engine.** All financial logic is in [`backend/app/engine`](backend/app/engine), without any database or web code, so it can be tested alone.
+- **Saved evidence.** PostgreSQL stores records, assessments and reported repayments. A saved assessment keeps its inputs and does not change later.
+- **Private receipts.** OCR runs on the worker's own device. The receipt image is sent only if the worker submits it.
+- **Kept apart.** Reported repayments never influence an affordability result.
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 19, TypeScript 7, Vite 8, Tailwind CSS 4, React Router 8, TanStack Query 5, Axios, Recharts |
-| Backend | Python 3.13, FastAPI, Pydantic 2, SQLAlchemy 2, Alembic, pandas, NumPy, Pillow |
-| Database | PostgreSQL 19 |
-| Android | Capacitor 9 |
-| Receipt reading | Tesseract.js 7, on the device, English only |
-| Testing | pytest, Vitest, Playwright, axe |
-| Demo hosting | Vercel (website), Render (API), Neon (PostgreSQL), all on free plans |
+| **Frontend** | React 19, TypeScript, Vite, Tailwind CSS |
+| **Backend** | Python 3.13, FastAPI, SQLAlchemy, Alembic, pandas |
+| **Database** | PostgreSQL (hosted on Neon) |
+| **Android** | Capacitor 9 |
+| **OCR** | Tesseract.js |
+| **Testing** | pytest, Vitest, Playwright, axe |
+| **Deployment** | Vercel (website), Render (API) |
 
-## 9. Backend API overview
+API endpoints, data model, settings and the mapping to the FZ-4 requirements are in the [technical reference](docs/TECHNICAL_REFERENCE.md).
 
-40 endpoints under `/api/v1`. When the backend runs locally, interactive documentation is at http://127.0.0.1:8000/docs. It is switched off in the hosted demo.
+## Try the demo
 
-| Area | Endpoints |
+Open the [live application](https://flexi-credit-quadra.vercel.app/) and enter the demo passcode.
+
+| As a **worker** | As a **lender** |
 |---|---|
-| Health | `GET /health`, `/health/database` |
-| Workers | `GET, POST /workers` · `GET /workers/{id}`, `/workers/{id}/transactions`, `/workers/{id}/financial-profile` |
-| Transactions | `POST /transactions/ingest` · `GET /transactions`, `/transactions/cleaning-summary`, `/transactions/monthly-cash-flow` |
-| Income | `GET /income/{id}/analytics`, `/monthly`, `/average`, `/conservative`, `/volatility` |
-| Affordability | `GET /affordability/{id}`, `/affordability/{id}/resilience` · `POST /affordability/calculate`, `/affordability/compare` |
-| Stress tests | `POST /stress-tests/run` · `GET /stress-tests/{id}/comparison`, `/stress-tests/{id}/baseline-comparison` |
-| Assessments | `GET, POST /assessments` · `GET /assessments/{id}`, `/assessments/{id}/explanation` |
-| Recommendations, alerts | `GET /recommendations/{id}`, `/alerts/{id}` |
-| Digital Twin | `POST /digital-twin/simulate` |
-| Repayment planning | `POST /repayment/options` |
-| Fairness | `POST /fairness/check` (lender only) |
-| Reported repayments | `GET, POST /repayments` · `GET, PUT, DELETE /repayments/{id}` · `GET /repayments/{id}/evidence` · `POST /repayments/{id}/verify`, `/reject` (lender only) |
+| 1. Type `ravi` under **Demo profile** and press **Open app** | 1. On the first page, press **Open dashboard**, then **Applicants** → **Ravi** |
+| 2. His app opens in Hindi. Choose English at the top if you prefer | 2. **Affordability Assessment:** ₹4,500 maximum, ₹3,800 proposed |
+| 3. **Home** shows the overview. **See how this is worked out** opens the calculation | 3. **Stress Testing:** normal, lean and severe months |
+| 4. **Income** shows monthly earnings and sources | 4. **Financial Digital Twin:** choose a change, then **Run simulation** |
+| 5. **Simulator:** choose −20% and see the limit fall to ₹0 | 5. **Explainability:** reasons, risks and recommendations |
+| 6. **Insights** shows alerts, and **Compare repayment options** opens the planner | 6. **Fairness Lab** and **Payment Review** are in the side menu |
 
-Every JSON response has the same shape:
+Everyone shares the same synthetic data, so please do not enter real personal or payment details. Full walkthrough: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md).
 
-```json
-{ "success": true, "data": { "maximum_affordable_emi": "4500.00" }, "error": null }
-```
+## Run it locally
 
-**Access in the prototype.** The hosted API asks for a shared demo passcode on everything except the basic health check. An `X-Demo-Role` header selects the worker or lender
-view, and workers are limited to the chosen profile. This is demo scoping, **not user authentication**. More detail: [backend/README.md](backend/README.md).
-
-## 10. Database and data model
-
-13 PostgreSQL tables, created by two Alembic migrations.
-
-| Group | Tables | Holds |
-|---|---|---|
-| Profile | `workers`, `worker_categories`, `income_sources`, `obligations`, `balance_snapshots`, `stress_scenarios` | Worker, buffer, proposed EMI, sources, existing EMIs, savings and scenario incomes |
-| Records | `transactions`, `monthly_summaries` | Records as received, and monthly totals |
-| Results | `assessments`, `recommendations` | Saved snapshots with engine version, reasons and suggestions |
-| Reported repayments | `repayment_submissions`, `repayment_evidence`, `repayment_events` | Reported details, the receipt image and the review history |
-
-```mermaid
-erDiagram
-    workers ||--o{ income_sources : "earns from"
-    workers ||--o{ transactions : has
-    workers ||--o{ obligations : owes
-    workers ||--o{ stress_scenarios : "tested with"
-    workers ||--o{ assessments : receives
-    assessments ||--o{ recommendations : suggests
-    workers ||--o{ repayment_submissions : reports
-    repayment_submissions ||--o| repayment_evidence : "supported by"
-    repayment_submissions ||--o{ repayment_events : "tracked by"
-```
-
-The database enforces key rules itself. Workers must be marked as synthetic, amounts must be positive, and a repayment cannot be stored as verified without a
-reviewer, a source and a reference.
-
-**Synthetic profiles.** Seven are included: `ravi`, `meena`, `arjun`, `fatima`, `suresh`, `kavita` and `imran`. They cover stable, irregular, seasonal, declining and
-insufficient income histories. Their results are in [DEMO_GUIDE.md](DEMO_GUIDE.md#the-seven-synthetic-profiles).
-
-## 11. Local development
-
-For Windows PowerShell. You need Python 3.13, Node.js 26, PostgreSQL 19 and, for browser tests, Microsoft Edge. Keep the folder path short: some packages fail in very long paths.
-
-**1. Get the code.** The repository is private, so Git asks you to sign in to GitHub.
+**You need** Python 3.13, Node.js 26 and PostgreSQL 19. Android also needs Android Studio, and browser tests need Microsoft Edge. The commands are for Windows PowerShell,
+where the project was developed. Use a short folder path, because some packages fail in very long ones.
 
 ```powershell
 git clone https://github.com/Yash-Salunkhe19/FlexiCredit_QUADRA.git C:\dev\flexicredit
 ```
 
-**2. Create the database.** It asks for your PostgreSQL password.
+### Backend
+
+**1. Create the database.** It asks for your PostgreSQL password.
 
 ```powershell
 & "C:\Program Files\PostgreSQL\19\bin\createdb.exe" -U postgres flexicredit
 ```
 
-**3. Install the backend.**
+**2. Install, and create your settings file.**
 
 ```powershell
 cd C:\dev\flexicredit\backend
@@ -337,9 +250,9 @@ pip install -r requirements-dev.txt
 Copy-Item .env.example .env
 ```
 
-Put your own database user and password in `backend/.env`. Git ignores this file: never commit it.
+In `backend/.env`, replace `USER` and `PASSWORD` in `DATABASE_URL` and `TEST_DATABASE_URL` with your own database user. Leave `DEMO_ACCESS_TOKEN` empty. Git ignores this file: never commit it.
 
-**4. Create the tables, load the synthetic profiles and start the API.**
+**3. Create the tables, load the seven synthetic profiles and start the API.**
 
 ```powershell
 alembic upgrade head
@@ -347,7 +260,11 @@ python scripts/demo_data.py
 uvicorn app.main:create_app --factory --port 8000
 ```
 
-**5. Start the frontend** in a second terminal.
+API documentation is then at http://127.0.0.1:8000/docs.
+
+### Frontend
+
+In a second terminal:
 
 ```powershell
 cd C:\dev\flexicredit\frontend
@@ -355,170 +272,125 @@ npm ci
 npm run dev
 ```
 
-**6. Open** http://localhost:5173. Keep port 5173, which the backend accepts by default. No passcode is needed locally.
+Open http://localhost:5173. No passcode is needed locally. The defaults already point to the local backend. To change them, copy `.env.example` to `.env`.
 
-## 12. Environment variables
+### Android
 
-**Backend**, in `backend/.env` (template: `backend/.env.example`):
-
-| Variable | Required | Meaning |
-|---|---|---|
-| `DATABASE_URL` | Yes | Starts with `postgresql+psycopg://`. Percent-encode special characters in the password |
-| `TEST_DATABASE_URL` | For tests | A server where the user may create and drop temporary databases |
-| `APP_ENV` | No | `development` (default), `test` or `production` |
-| `CORS_ORIGINS` | In production | Comma-separated frontend addresses. Production needs exact `https://` addresses, without `*` or a final `/` |
-| `DEMO_ACCESS_TOKEN` | In production | Shared demo passcode, at least 16 characters. Leave it empty locally |
-| `LOG_LEVEL` | No | `INFO` by default |
-| `DB_CONNECT_TIMEOUT_SECONDS` | No | `3` by default |
-
-**Frontend**, in `frontend/.env` for the website or `frontend/.env.android` for Android (templates: `.env.example` and `.env.android.example`):
-
-| Variable | Default | Meaning |
-|---|---|---|
-| `VITE_API_BASE_URL` | `http://127.0.0.1:8000` | Backend address. Must be `https://` for Android |
-| `VITE_DEMO_WORKER_ID` | `ravi` | Profile offered first. The Android app opens it directly |
-| `VITE_DEMO_ACCESS_GATE` | `false` | `true` asks for the demo passcode first. Must be `true` for Android |
-
-> **Never put the passcode or any other secret in a `VITE_` variable.** These values are built into files that anyone can read.
-
-For the Android app to reach a hosted API, `CORS_ORIGINS` on that API must include `https://localhost` as well as the website's address.
-
-## 13. Testing
-
-| Suite | Folder | Command |
-|---|---|---|
-| Backend | `backend` | `python scripts/run_tests.py` |
-| Frontend unit tests | `frontend` | `npm test` |
-| Types, unit tests, build, browser and hosted-demo tests | `frontend` | `npm run verify` |
-| Android build in a desktop browser | `frontend` | `npm run build:android`, then `npm run e2e:android` |
-
-The backend and browser suites need `TEST_DATABASE_URL`. **No test uses the demo database:** each run creates temporary databases and removes them. Run the large suites one
-after the other, because together they can overload a laptop.
-
-**Results on 29 December 2026:**
-
-| Suite | Passed |
-|---|---:|
-| Backend | 311 of 311 |
-| Frontend unit tests | 65 of 65 |
-| Website browser tests | 151 of 151 |
-| Hosted-demo tests, run locally | 7 of 7 |
-| Android build, in a desktop browser | 5 of 5 |
-
-**Manual checks by the team, with demo data:**
-
-- **Hosted website:** a worker submitted a repayment, it appeared in the lender's Payment Review, and the record was still there after a refresh. A sample UPI receipt was also uploaded:
-  OCR extracted transaction details, and the lender could see the record. This tested the prototype's workflow. It does not prove that any money was settled by a bank.
-- **Android phone:** the signed release APK was installed and launched on a physical phone. This does not cover every feature, or the complete repayment and OCR workflow, in the release build.
-
-The tests recalculate Ravi's figures, check that explanations never contradict the numbers, plant a deliberate bias to prove the fairness check finds it, and confirm that
-a screenshot alone cannot verify a payment. They also cover keyboard use, screen sizes and automated accessibility rules.
-
-## 14. Android app
-
-The Android app packages the Worker Application with Capacitor. After the demo passcode, it opens Ravi's profile directly. The Lender Dashboard is used on the web.
-
-| | |
-|---|---|
-| Package | `com.quadra.flexicredit`, version 1.0 |
-| Android version | 8.0 (API 26) or newer |
-| Project folder | `frontend/android` |
-
-If `frontend/android` is missing, the Android work has not been merged into your branch yet. Use `feat/android-worker-apk`.
-
-**You need** Android Studio with the Android SDK (platform 37) and JDK 21 or newer. The one included in Android Studio works.
-
-**1. Prepare the settings.** The template points to the hosted API and contains no secrets.
+The template connects the app to the hosted API and contains no secret. The build needs Android SDK platform 37 and JDK 21 or newer, such as the one in Android Studio.
 
 ```powershell
 cd C:\dev\flexicredit\frontend
-npm ci
 Copy-Item .env.android.example .env.android
-```
-
-**2. Build the web files and copy them into the Android project.**
-
-```powershell
 npm run build:android
 npx cap sync android
-```
-
-**3. Build the debug APK.** If Gradle cannot find the SDK, open `frontend/android` once in Android Studio, which creates `local.properties`.
-
-```powershell
 $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 cd android
 .\gradlew.bat assembleDebug
 ```
 
-The APK is written to `frontend/android/app/build/outputs/apk/debug/app-debug.apk`.
+The APK is written to `frontend/android/app/build/outputs/apk/debug/app-debug.apk`. If the SDK is not found, open `frontend/android` once in Android Studio.
+More detail: [Android](docs/TECHNICAL_REFERENCE.md#android-app). Hosting your own copy: [deployment guide](docs/DEPLOYMENT_GUIDE.md).
 
-**4. Install it.** Either copy the APK to the phone, open it and allow installation from that source, or use USB debugging:
+## Testing and validation
 
-```powershell
-& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r app\build\outputs\apk\debug\app-debug.apk
+**Automated tests on the current code, 31 December 2026** (local computer, temporary databases):
+
+| Suite | Result |
+|---|---|
+| Backend: calculations, API and database | 311 of 311 passed |
+| Frontend unit tests and TypeScript check | 65 of 65 passed, no type errors |
+| Browser: both applications, agreement between them, screen widths, accessibility | 151 of 151 passed in the last full run |
+| Browser: hosted-demo passcode flow, against a local copy | 7 of 7 passed |
+| Browser: Android web build in a desktop browser | 5 of 5 passed |
+
+**Two earlier full browser runs were not clean.** One had four page-load timeouts while the computer was busy. The other had one failure, in a test that compared two replies
+before both had been read. That test now waits for both replies, and no application code was changed. The details are in the
+[verification report](docs/FINAL_SYSTEM_VERIFICATION_REPORT.md#addendum-31-december-2026).
+
+| Other evidence | Scope |
+|---|---|
+| Team audit of the calculations, 27 December 2026 | 409 values recalculated separately from the engine, with no differences, on the earlier version `d5b9f07` |
+| Hosted website | The team tested reporting and reviewing a repayment by hand, with demo data |
+| Android | The signed release app was installed and opened on a physical phone. Not every feature was tested there |
+| **Not tested** | Many users at once, real financial data, real borrowers, a security penetration test, screen readers with real users |
+
+To repeat the tests, see [Running the tests](docs/TECHNICAL_REFERENCE.md#running-the-tests). They never use the demo database.
+
+## Data, security and limitations
+
+FlexiCredit is a working prototype. It is not ready for real borrowers or real financial data.
+
+| Area | What you should know |
+|---|---|
+| **Data** | All financial records are synthetic, in an Account Aggregator-inspired format. There is **no live Account Aggregator, FIP or bank connection**, and nothing here is verified bank information |
+| **Engine** | Explainable, rule-based calculations, not a machine-learning credit score. It supports a decision and never approves or rejects a loan |
+| **OCR** | Reads English text from a receipt, can be wrong and often misses the amount. It does not detect edited receipts |
+| **Payments** | Payment Review shows repayments that workers reported. Neither OCR nor a review confirms bank settlement |
+| **Security** | One shared demo passcode and selectable roles, **not user accounts**. Anyone with the passcode can choose any profile. A reviewer's name is typed in and cannot be proven |
+| **Fairness** | Checks only the worker-category label, on seven synthetic profiles. It does not certify the system as unbiased |
+| **Alerts** | Shown inside the applications only. No SMS, push or scheduled notifications |
+| **Calibration** | Stress levels, alert limits and resilience weights are our own choices, not tuned on real outcomes |
+| **Languages** | Hindi and Marathi have not been reviewed by fluent speakers. Some calculation notes are in English only |
+
+## Future scope
+
+None of the following exists yet:
+
+- Consent-based, verified financial data through licensed partners, such as Account Aggregators
+- Real sign-in, separate roles and production-grade access control
+- Wider fairness validation, and calibration on consented real data
+- Push or SMS alerts, and more languages
+- Integrations with lenders and payment confirmation services
+
+A pilot would be needed to measure any social impact. None is claimed today.
+
+## Repository guide
+
+```text
+FlexiCredit_QUADRA/
+├── README.md
+├── frontend/              React application
+│   ├── src/worker/        Worker Application
+│   ├── src/lender/        Lender Dashboard
+│   ├── e2e/               browser tests
+│   └── android/           Capacitor Android project
+├── backend/               FastAPI application
+│   ├── app/api/           API routes
+│   ├── app/engine/        financial intelligence engine
+│   ├── app/models/        database tables
+│   ├── migrations/        Alembic migrations
+│   ├── scripts/           demo data and test runner
+│   └── tests/
+├── docs/                  guides, verification report, screenshots
+└── render.yaml            API hosting settings, without secrets
 ```
-
-**Signed release APK.** In Android Studio, choose **Build → Generate Signed App Bundle or APK → APK**, then your own keystore and the `release` variant. Keep the keystore and its
-passwords outside the project, and never commit them. Release and debug builds signed with different keys cannot replace each other, so uninstall one before installing the other.
-
-APK files are not stored in Git.
-
-## 15. Live demo
-
-| Part | Address |
-|---|---|
-| Website: Worker Application and Lender Dashboard | https://flexi-credit-quadra.vercel.app |
-| API health check | https://flexicredit-api.onrender.com/api/v1/health |
-
-- **Passcode.** The demo asks for a passcode, which Team QUADRA shares privately. It is not published here.
-- **First visit.** The free API sleeps when unused and can take about a minute to wake. Open the health check first and reload until it shows `"status":"ok"`.
-- **Shared demo.** Everyone uses the same synthetic data. Do not enter real personal or payment details.
-
-Follow [DEMO_GUIDE.md](DEMO_GUIDE.md) for the complete walkthrough. Hosting is described in [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md).
-
-## 16. Current limitations and roadmap
-
-### Current limitations
-
-| Area | Limitation |
-|---|---|
-| Data | All assessment data is synthetic. There is **no live bank, Account Aggregator, UPI or credit bureau connection** |
-| Method | P25 describes past earnings and does not predict income. Stress percentages, resilience weights and alert limits are not calibrated on real outcomes |
-| Access | A shared passcode and selectable roles, not user accounts. A reviewer's name is typed in and cannot be proven |
-| Receipts | Reading works in English only, can be wrong and often misses the amount. A receipt does not prove a payment |
-| Alerts | Shown in the app only |
-| Fairness | Tests the worker-category label only, on synthetic profiles |
-| Languages | Hindi and Marathi have not been reviewed by fluent speakers. Some calculation notes are in English only |
-| Verification | The hosted repayment workflow was checked manually with demo data only, not against real bank settlement. The signed Android release was installed and launched on one physical phone, but not every feature, nor the complete repayment and OCR workflow, was tested in that build. No load test or screen-reader test was done |
-
-FlexiCredit is a prototype and is not ready for real borrowers or real financial data.
-
-### Roadmap
-
-None of the following exists yet.
-
-| Stage | Planned work |
-|---|---|
-| **Next** | Full feature testing of the Android release on several phones, review by fluent Hindi and Marathi speakers, automated checks on every change |
-| **Pilot preparation** | Real sign-in with separate roles, consent and data-retention rules, security review |
-| **Better method** | Stress levels based on each worker's own volatility, and calibration on consented, real data |
-| **Wider reach** | Push or SMS alerts, more languages, offline support |
-| **Integration** | Account Aggregator and payment confirmation through licensed partners |
-
-### Potential impact
-
-FlexiCredit could help workers judge a repayment before committing to it, and give lenders evidence for people whom salary-based checks overlook. This has not been measured. A pilot
-should track missed EMIs, months in which the buffer is kept, how well workers understand their results, and how often applicants without payslips can be assessed.
-
-## Further documentation
 
 | Document | Content |
 |---|---|
-| [DEMO_GUIDE.md](DEMO_GUIDE.md) | Demonstration walkthrough and expected amounts |
-| [backend/README.md](backend/README.md) | API details and calculation assumptions |
-| [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) | Free hosting setup |
+| [Demo guide](docs/DEMO_GUIDE.md) | Worker and lender walkthrough, expected amounts, troubleshooting |
+| [Technical reference](docs/TECHNICAL_REFERENCE.md) | FZ-4 mapping, API, data model, settings, Android |
+| [Verification report](docs/FINAL_SYSTEM_VERIFICATION_REPORT.md) | Test evidence, known defects and what was not tested |
+| [Deployment guide](docs/DEPLOYMENT_GUIDE.md) | Free hosting on Vercel, Render and Neon |
+| [Backend README](backend/README.md) | Calculation rules and assumptions |
+| [Development history](docs/history) | Earlier status notes, kept for reference |
+
+## References
+
+| Source | Relevance |
+|---|---|
+| NITI Aayog, *India's Booming Gig and Platform Economy*, June 2022: [report](https://niti.gov.in/sites/default/files/2023-02/25th_June_Final_Report_27062022.pdf), [policy brief](https://www.niti.gov.in/sites/default/files/2022-06/Policy_Brief_India%27s_Booming_Gig_and_Platform_Economy_27062022.pdf) | Suggests cash flow-based loans for workers who are new to credit |
+| Reserve Bank of India, [Digital Lending Directions, 2025](https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=12848) | Expects lenders to collect economic information, including income, before assessing creditworthiness |
+| Reserve Bank of India, [Master Direction on NBFC Account Aggregators, 2016](https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10598), as updated | The consent-based framework that inspired the format of our synthetic records |
+| Sahamati, [about the Account Aggregator ecosystem](https://sahamati.org.in/about/) | Background for the integration listed under future scope |
+
+These sources give context. FlexiCredit is not endorsed by these organisations, and has not been assessed for regulatory compliance.
 
 ---
 
-**Team QUADRA** · Vishwakarma Institute of Technology, Pune · INCURSION 2027 · FZ-4 Financial Inclusion
+<div align="center">
+
+**Team QUADRA** · Vishwakarma Institute of Technology, Pune
+
+INCURSION 2027 · FZ-4 Financial Inclusion
+
+</div>

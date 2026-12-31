@@ -2,8 +2,9 @@
 
 How to host the FlexiCredit demonstration for ₹0 a month on **Vercel Hobby** (website), **Render Free** (API) and **Neon Free** (database).
 
-> **Status, 29 December 2026:** the original prototype is deployed on Vercel, Render and Neon. **My Repayments and Payment Review are not**: they and
-> migration `0002` were tested on a development computer only. See [Adding My Repayments to the running site](#adding-my-repayments-to-the-running-site).
+> **Status, 31 December 2026:** the prototype is deployed on Vercel, Render and Neon, including My Repayments and Payment Review. The team tested the repayment
+> workflow by hand on the hosted site with demo data. The section [Adding My Repayments to the running site](#adding-my-repayments-to-the-running-site) is kept as a
+> record of that update, and as a pattern for the next migration.
 
 > **Synthetic data only.** The site is protected by one shared demonstration passcode. That is **not production authentication**: everybody who has it
 > can choose any role or worker id, and can save assessments and add records. There is no live bank, Account Aggregator or credit bureau connection.
@@ -152,7 +153,7 @@ If you prefer **New → Web Service** to a Blueprint, copy the values from `rend
 ## On the day
 
 - Open the site **two or three minutes early** so Render and Neon are awake. The access screen explains the wait.
-- Keep the local version ready as a backup. See `DEMO_GUIDE.md`.
+- Keep the local version ready as a backup. See [DEMO_GUIDE.md](DEMO_GUIDE.md).
 - Do not use a "keep alive" service. It would use up the free hours.
 - Give the passcode to people directly. To change it, edit `DEMO_ACCESS_TOKEN` in Render and deploy: old passcodes stop at once.
 
@@ -183,6 +184,8 @@ If you prefer **New → Web Service** to a Blueprint, copy the values from `rend
 - **Reset the profiles.** First check the address and make a backup, as above. Then, with the owner's address set as in step 1: `python scripts/demo_data.py --reset flexicredit`.
 
 ## Adding My Repayments to the running site
+
+*Already done on the team's site. Follow it only for a copy that is still on migration `0001`.*
 
 > **Warning: the Neon migration (step 3) and the Render deployment (step 4) belong together.** Once Neon is migrated, the old API cannot restart. If the new API
 > starts first with the restricted role, it cannot start either, because that role cannot create tables.
